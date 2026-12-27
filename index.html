@@ -53,6 +53,7 @@ textarea{width:100%;margin-top:12px;font:inherit;font-size:16px;border:3px solid
 .tempo{display:grid;grid-template-columns:72px 1fr 72px;gap:10px;align-items:center;margin-top:10px}.tempo button{background:#e3ead9;border-radius:18px;font-size:28px;font-weight:900;min-height:52px}.tempo output{text-align:center;font-weight:700;font-size:18px}
 .row button:disabled{opacity:.35}
 .go{display:block;width:100%;background:#c4402a;color:#fff;border-radius:24px;font-size:clamp(24px,4vw,34px);font-weight:900;min-height:76px;margin-top:18px}
+a.go{display:flex;align-items:center;justify-content:center;text-decoration:none;background:#0f2f38}
 .sub{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
 .sub button{flex:1 1 150px;background:none;box-shadow:inset 0 0 0 3px var(--dark);border-radius:18px;padding:0 12px}
 .stars{display:flex;justify-content:center;gap:8px}
@@ -92,6 +93,7 @@ input[type=checkbox]{width:28px;height:28px;accent-color:#c4402a;flex:none}
 
   <div class="sheet" id="start"><div>
     <div class="head"><h1 id="songT"></h1><button id="bSongs">きょくを えらぶ</button></div>
+    <a class="go" id="toApp" hidden>でんしピアノの アプリで ひらく</a>
     <div class="row" id="hands"><button data-v="R">みぎて</button><button data-v="L">ひだりて</button><button data-v="B">りょうて</button></div>
     <div class="row" id="speed"><button data-v="0.7">ゆっくり</button><button data-v="1">ふつう</button><button data-v="1.3">はやい</button></div>
     <div class="tempo"><button data-t="-1" aria-label="おそくする">－</button><output></output><button data-t="1" aria-label="はやくする">＋</button></div>
@@ -536,7 +538,9 @@ const fromLink=async t=>{const m=/#kyoku=([\w-]+)/.exec(t);if(!m)return null;
   if(o.n){let t=0;o.notes=o.n[0].map((g,i)=>({beat:(t+=g)/o.q,dur:o.n[1][i]/o.q,midi:o.n[2][i],hand:o.n[3]&&o.n[3][i]?'L':'R'}));delete o.n;delete o.q}
   return o};
 const openLink=async()=>{if(!location.hash.startsWith('#kyoku='))return;const t=location.hash;history.replaceState(null,'',location.pathname+location.search);
-  try{const o=await fromLink(t);home();add(o)}catch(x){home();listSongs();$('addMsg').textContent='リンクの曲を読めませんでした。リンクが途中で切れていないか、確かめてください。';show('songs');$('addMsg').scrollIntoView({block:'center'})}};
+  try{const o=await fromLink(t);home();add(o);
+    // Safariでは電子ピアノにつなげないので、同じ曲を接続用アプリ(MIDIWeb Browser)で開くボタンを出す
+    $('toApp').href='midiweb://open-url?url='+encodeURIComponent(location.href.split('#')[0]+t);$('toApp').hidden=!!navigator.requestMIDIAccess}catch(x){home();listSongs();$('addMsg').textContent='リンクの曲を読めませんでした。リンクが途中で切れていないか、確かめてください。';show('songs');$('addMsg').scrollIntoView({block:'center'})}};
 addEventListener('hashchange',openLink);
 $('paste').addEventListener('input',async e=>{const t=e.target.value.trim();if(!t)return;try{add(await fromLink(t)||JSON.parse(t));e.target.value=''}catch(x){$('addMsg').textContent='貼り付けた内容を読めませんでした。曲の読み込み画面で、もう一度コピーしてください。'}});
 const home=()=>{G=null;$('hud').hidden=true;$('count').hidden=true;clearNext();scoreOn();show('start')};
