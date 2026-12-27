@@ -127,7 +127,8 @@ input[type=checkbox]{width:28px;height:28px;accent-color:#c4402a;flex:none}
     <h2>きょくを えらぶ</h2>
     <div id="list"></div>
     <h3>曲をふやす(おうちの方へ)</h3>
-    <p>楽譜データ(MusicXML、MIDI)を選ぶか、曲の読み込み画面の「練習画面用にコピー」で写したものを貼り付けます。曲はこの端末の中だけに保存され、公開されません。</p>
+    <div class="sub"><button id="bPhoto">がくふの しゃしんから つくる</button></div>
+    <p>楽譜の写真を選ぶと、練習できる曲になります。楽譜データ(MusicXML、MIDI)を選ぶか、曲の読み込み画面の「練習画面用にコピー」で写したものを貼り付けます。曲はこの端末の中だけに保存され、公開されません。</p>
     <div class="sub"><button id="bFile">ファイルを えらぶ</button></div>
     <input type="file" id="file" hidden>
     <textarea id="paste" rows="2" placeholder="ここに貼り付け" aria-label="コピーした曲を貼り付け"></textarea>
@@ -518,6 +519,9 @@ const add=(o,name)=>{const g=clean(o);if(!g)throw new Error('曲のデータが�
   const old=SONGS.findIndex((q,i)=>i>=BUILT&&q.title===g.title);if(old>0)SONGS[old]=g;else SONGS.push(g);const ok=saveSongs();pick(old>0?old:SONGS.length-1);listSongs();
   $('addMsg').textContent=`「${g.title}」を入れました。`+(ok?'':'ただし、この端末に保存できないため、閉じると消えます。')};
 $('bSongs').onclick=()=>{sure=-1;$('addMsg').textContent='';listSongs();show('songs')};$('bSongsClose').onclick=()=>show('start');
+// 写真の読み取り画面は公開ページにだけある
+$('bPhoto').hidden=/claude/.test(location.hostname);
+$('bPhoto').onclick=()=>{location.href='yomikomi/'};
 $('bFile').onclick=()=>$('file').click();
 $('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;$('addMsg').textContent='読み込んでいます…';
   try{const buf=await f.arrayBuffer(),head=new TextDecoder().decode(buf.slice(0,40)).trimStart();
