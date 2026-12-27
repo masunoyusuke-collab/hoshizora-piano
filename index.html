@@ -528,7 +528,14 @@ $('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)r
     if(head[0]==='{')add(JSON.parse(new TextDecoder().decode(buf)),f.name);
     else{const raw=await Kyoku.readScore(buf);add(Kyoku.build(raw,Kyoku.guessHands(raw),f.name),f.name)}}
   catch(x){$('addMsg').textContent='読み込めませんでした。楽譜データ(MusicXML、MIDI)か、曲の読み込み画面で保存したファイルを選んでください。'}};
-$('paste').addEventListener('input',e=>{const t=e.target.value.trim();if(!t)return;try{add(JSON.parse(t));e.target.value=''}catch(x){$('addMsg').textContent='貼り付けた内容を読めませんでした。曲の読み込み画面で、もう一度コピーしてください。'}});
+// 曲入りのリンク: #kyoku= の後ろに、縮めた曲データが入る。# から後ろはサーバーへ送られない
+const fromLink=async t=>{const m=/#kyoku=([\w-]+)/.exec(t);if(!m)return null;
+  const b=Uint8Array.from(atob(m[1].replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+  return JSON.parse(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate'))).text())};
+const openLink=async()=>{if(!location.hash.startsWith('#kyoku='))return;const t=location.hash;history.replaceState(null,'',location.pathname+location.search);
+  try{const o=await fromLink(t);home();add(o)}catch(x){home();listSongs();$('addMsg').textContent='リンクの曲を読めませんでした。リンクが途中で切れていないか、確かめてください。';show('songs');$('addMsg').scrollIntoView({block:'center'})}};
+addEventListener('hashchange',openLink);
+$('paste').addEventListener('input',async e=>{const t=e.target.value.trim();if(!t)return;try{add(await fromLink(t)||JSON.parse(t));e.target.value=''}catch(x){$('addMsg').textContent='貼り付けた内容を読めませんでした。曲の読み込み画面で、もう一度コピーしてください。'}});
 const home=()=>{G=null;$('hud').hidden=true;$('count').hidden=true;clearNext();scoreOn();show('start')};
 const rest=()=>{if(G&&G.run&&!G.over){Object.values(holding).forEach(h=>h.notes.forEach(n=>{n.held=0;n.len='ok'}));holding={};G.run=false;show('pause')}};
 const album=()=>{$('album').innerHTML=PICS.map((p,i)=>{const on=S.got.includes(i);return `<figure><svg class="pic" viewBox="0 0 100 100">${on?picSVG(p,true):'<text x="50" y="62" text-anchor="middle" font-size="36" font-weight="900" fill="#6fa9ab">?</text>'}</svg>${on?p[0]:'まだ ひみつ'}</figure>`}).join('');back=$('end').hidden?'start':'end';show('book')};
@@ -542,7 +549,7 @@ $('bMute').onclick=()=>{S.label=!S.label;save();labels();page=-1};
 $('bMidi').onclick=connect;$('cLen').checked=S.len;$('cLen').onchange=e=>{S.len=e.target.checked;save()};$('cScore').checked=S.score;$('cScore').onchange=e=>{S.score=e.target.checked;save()};$('cSound').checked=S.sound;$('cSound').onchange=e=>{S.sound=e.target.checked;save()};
 document.addEventListener('visibilitychange',()=>document.hidden&&rest());
 let sw=innerWidth;const ro=new ResizeObserver(()=>{size();marked='';if(G&&Math.abs(sw-innerWidth)>1){sw=innerWidth;scoreOn()}});ro.observe($('stage'));
-pick(S.song);size();requestAnimationFrame(loop);
+pick(S.song);size();requestAnimationFrame(loop);openLink();
 }
 </script>
 </body>
