@@ -531,7 +531,10 @@ $('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)r
 // 曲入りのリンク: #kyoku= の後ろに、縮めた曲データが入る。# から後ろはサーバーへ送られない
 const fromLink=async t=>{const m=/#kyoku=([\w-]+)/.exec(t);if(!m)return null;
   const b=Uint8Array.from(atob(m[1].replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
-  return JSON.parse(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate'))).text())};
+  const o=JSON.parse(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate'))).text());
+  // n は列ごと: 前の音からの間、長さ、高さ、左手なら1(省略時は右手)。間と長さは1拍を q とする
+  if(o.n){let t=0;o.notes=o.n[0].map((g,i)=>({beat:(t+=g)/o.q,dur:o.n[1][i]/o.q,midi:o.n[2][i],hand:o.n[3]&&o.n[3][i]?'L':'R'}));delete o.n;delete o.q}
+  return o};
 const openLink=async()=>{if(!location.hash.startsWith('#kyoku='))return;const t=location.hash;history.replaceState(null,'',location.pathname+location.search);
   try{const o=await fromLink(t);home();add(o)}catch(x){home();listSongs();$('addMsg').textContent='リンクの曲を読めませんでした。リンクが途中で切れていないか、確かめてください。';show('songs');$('addMsg').scrollIntoView({block:'center'})}};
 addEventListener('hashchange',openLink);
