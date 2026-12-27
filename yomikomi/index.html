@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<title>曲をふやす - ほしぞらピアノ</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=Noto+Music&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17130f);--ink:light-dark(#1d1512,#f6eee6);--sub:light-dark(#6a5a52,#bcaea3);--felt:light-dark(#b3202c,#8c1822);--line:light-dark(#d9cec6,#443a33);--soft:light-dark(#fbeceb,#2a1d1a);--R:light-dark(#c9232f,#ff7f7c);--L:light-dark(#1b5fae,#7fb6ff);--staff:light-dark(#a3968d,#75685f);--on:light-dark(#ffe08a,#6b5210)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:90px}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.65 "Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif;overflow-x:clip}
+.w{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}
+header{background:var(--felt);color:#fff;padding-top:22px;overflow:hidden}
+h1{font-size:clamp(30px,5vw,44px);line-height:1.1;margin:0 0 8px;font-weight:900}
+h2{font-size:clamp(24px,3.4vw,32px);line-height:1.25;margin:0 0 12px;font-weight:900}
+h3{font-size:19px;margin:26px 0 6px}
+p{margin:0 0 12px;max-width:44em}
+header p{max-width:40em}
+button,.file,select,input[type=number]{font:inherit;font-weight:700;min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:6px 16px;cursor:pointer}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid #f0a500;outline-offset:2px}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.file{display:inline-flex;align-items:center;background:#fff;color:#8c1822;border-color:#fff;font-size:18px;padding:10px 22px;position:relative}
+.file input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer;font-size:16px}
+.file:focus-within{outline:3px solid #ffd25e;outline-offset:2px}
+header .row button{background:transparent;color:#fff;border-color:#ffffff80}
+#msg{min-height:1.65em;margin:10px 0 0;font-weight:700}
+progress{width:min(420px,100%);accent-color:#ffd25e;display:block;height:14px}
+#kb{display:block;width:100%;height:clamp(84px,14vw,140px);margin-top:14px;background:#15100d}
+#bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--line);padding-block:10px}
+#play{background:var(--felt);border-color:var(--felt);color:#fff;min-width:104px}
+label{font-weight:700}
+.t{font-size:22px;font-weight:900;line-height:1.3;margin:0;overflow-wrap:anywhere}
+#info{color:var(--sub);font-size:15px;margin:2px 0 0}
+#warn{list-style:none;margin:10px 0 0;padding:0}#warn li{background:var(--soft);padding:8px 14px;border-radius:10px;margin-top:6px;font-size:15px}
+#sheet svg{display:block;width:100%;touch-action:manipulation}
+#sheet text{font-family:inherit}
+#edit{position:sticky;bottom:0;z-index:5;background:var(--ink);color:var(--bg);padding:10px 0}
+#edit button{padding:6px 12px}
+#tracks{display:grid;gap:8px;margin:12px 0}#tracks div{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+section{padding-block:clamp(28px,4vw,52px)}
+.band{background:var(--soft)}
+table{border-collapse:collapse;width:100%}th,td{text-align:start;vertical-align:top;padding:12px 12px 12px 0;border-bottom:1px solid var(--line)}th{font-size:14px;color:var(--sub)}
+td:first-child{font-weight:900}
+.m{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 7.5em;gap:4px 14px;align-items:center;margin:0 0 10px}
+.m i{display:block;height:20px;border-radius:5px;background:var(--felt)}.m div{background:light-dark(#eed4d2,#46302c);border-radius:5px}.m b{font-size:18px}
+small{font-size:14px;color:var(--sub);display:block}
+a{color:light-dark(#8c1822,#ff9d98)}
+ol,ul{padding-inline-start:1.4em;max-width:46em}li{margin-bottom:6px}
+pre{overflow-x:auto;background:var(--bg);border-radius:12px;padding:14px;font-size:14px;line-height:1.5}
+summary{cursor:pointer;font-weight:900;min-height:44px;display:flex;align-items:center}
+[hidden]{display:none!important}
+@media(max-width:700px){.stack thead{display:none}.stack tr{display:grid;padding-block:12px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:3px 0}.stack td:first-child{font-size:18px}.m{grid-template-columns:minmax(0,1fr) auto}.m div{grid-row:2;grid-column:1/-1}}
+.back{display:inline-block;color:#fff;font-weight:700;padding:8px 0;margin-bottom:2px}
+.file.alt{background:transparent;color:#fff;border-color:#ffffff80;font-size:16px}
+#title{display:block;width:100%;font:900 20px/1.3 inherit;font-family:inherit;font-size:20px;font-weight:900;min-height:48px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);padding:6px 14px}
+#use{background:var(--felt);border-color:var(--felt);color:#fff;font-size:18px;min-height:52px;padding:8px 22px;align-self:end}
+#pics{max-height:46vh;overflow:auto;border:2px solid var(--line);border-radius:12px;background:#fff}#pics img{display:block;width:100%}#pics p{color:#1d1512;padding:12px;margin:0}
+</style></head><body>
+<header><div class="w">
+<a class="back" href="../">もどる</a>
+<h1>曲をふやす</h1>
+<p>楽譜の写真を選ぶと、練習できる曲になります。写真はこの端末の中で読み取り、外へは送りません。</p>
+<div class="row"><label class="file">楽譜の写真を選ぶ<input id="photo" type="file" accept="image/*,application/pdf" multiple></label><label class="file alt">楽譜データや録音を選ぶ<input id="file" type="file"></label></div>
+<p id="msg" role="status"></p><progress id="prog" max="1" value="0" hidden></progress>
+</div><svg id="kb" aria-hidden="true" preserveAspectRatio="none"></svg></header>
+
+<main>
+<div id="bar"><div class="w row">
+<button id="play">再生</button>
+<label>速さ <select id="speed"><option value="0.5">半分</option><option value="0.75">ゆっくり</option><option value="1" selected>もとの速さ</option></select></label>
+<button id="hr" aria-pressed="true">右手</button><button id="hl" aria-pressed="true">左手</button><button id="nm" aria-pressed="true">ドレミ</button>
+<button id="add" aria-pressed="false">音を足す</button><button id="undo" disabled>元に戻す</button>
+</div></div>
+<div class="w" style="padding-top:18px">
+<div id="empty"><p class="t">まだ曲がありません</p><p>上の「楽譜の写真を選ぶ」を押してください。カメラで撮ることも、撮ってある写真を選ぶこともできます。</p></div><div id="has" hidden><div class="row"><label style="flex:1 1 260px">曲の名前<input id="title" type="text" maxlength="40" autocomplete="off"></label><button id="use">この曲を練習する</button></div><p id="info"></p><ul id="warn"></ul>
+<div id="tracks" hidden></div>
+<div id="beatfix" class="row" hidden style="margin-top:12px"><label>1分間の拍の数 <input id="bpm" type="number" min="30" max="240" step="0.1" style="width:6.5em"></label><label>1小節の拍 <select id="bpb"><option>2</option><option>3</option><option selected>4</option></select></label><button id="refit">拍をそろえ直す</button></div>
+<details id="orig" hidden><summary>もとの写真と見くらべる</summary><div id="pics"></div></details><div id="sheet"></div>
+<p style="color:var(--sub);font-size:15px;margin-top:8px"><span style="color:var(--R);font-weight:900">赤は右手</span>、<span style="color:var(--L);font-weight:900">青は左手</span>です。帯の長さが、音をのばす長さです。音符を押すと直せます。小節の空いた所を押すと、そこから再生できます。</p>
+<div class="row" style="margin:14px 0 30px"><span id="cmsg" role="status"></span></div></div>
+</div>
+<div id="edit" hidden><div class="w row"><b id="ename"></b><button data-e="up">半音上げる</button><button data-e="down">半音下げる</button><button data-e="short">短く</button><button data-e="long">長く</button><button data-e="hand">左右を入れかえ</button><button data-e="del">消す</button><button data-e="close">閉じる</button></div></div>
+</main>
+
+<section class="band"><div class="w">
+<h2>きれいに読み取るコツ</h2>
+<ul>
+<li>明るい所で、楽譜の真上から、1枚に1ページだけ写します。五線が端から端まで入るようにします。</li>
+<li>2ページ以上ある曲は、写真を順番どおりにまとめて選びます。</li>
+<li>手書きの楽譜は、うまく読めないことがあります。</li>
+<li>初めて使うときだけ、読み取りの部品(約130MB)を読み込みます。Wi-Fiにつないでお使いください。</li>
+<li>写真も曲も、この端末の中だけで扱います。教本や市販の楽譜は、ご家庭で使う分だけにしてください。</li>
+</ul>
+<small>Uses <a href="https://github.com/liebharc/homr">homr</a> (https://github.com/liebharc/homr), licensed under AGPL-3.0. 読み取り用の重みは homr のもの(CC BY-SA 4.0)を、小さく保存し直して使っています。録音の読み取りは <a href="https://github.com/spotify/basic-pitch-ts">Basic Pitch</a>(Apache-2.0)です。くわしくは <a href="lib/omr/README.md">部品の一覧</a>をご覧ください。</small>
+</div></section>
+<script src="lib/kyoku.js"></script><script src="lib/kyoku-image.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),NS='http://www.w3.org/2000/svg',DO=['ド','ド♯','レ','レ♯','ミ','ファ','ファ♯','ソ','ソ♯','ラ','ラ♯','シ'],DOF=['ド','レ♭','レ','ミ♭','ミ','ファ','ソ♭','ソ','ラ♭','ラ','シ♭','シ'];
+const SH=[[0,0],[0,1],[1,0],[1,1],[2,0],[3,0],[3,1],[4,0],[4,1],[5,0],[5,1],[6,0]],FL=[[0,0],[1,-1],[1,0],[2,-1],[2,0],[3,0],[4,-1],[4,0],[5,-1],[5,0],[6,-1],[6,0]];
+let song=null,raw=null,ev=null,hands=[],hist=[],sel=-1,start=0,names=true,adding=false,sure=false,sys=[],busy=false,extra=[];
+const on={R:true,L:true};
+const el=(n,a={},t)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;return e};
+const msg=t=>$('msg').textContent=t;
+const nm=(m,k=0)=>(k<0?DOF:DO)[m%12];
+// 音の高さ → 五線の段(0=真ん中のド)と臨時記号
+function spell(m){const f=song.key||0,[st,ac]=(f<0?FL:SH)[m%12],oct=Math.floor(m/12)-5,order=f>=0?[3,0,4,1,5,2,6]:[6,2,5,1,4,0,3],inKey=order.slice(0,Math.abs(f)).includes(st)?Math.sign(f):0;return{y:oct*7+st,a:ac===inKey?'':ac===1?'♯':ac===-1?'♭':'♮'}}
+const maxBar=()=>Math.max(...song.bars.map((b,i)=>(song.bars[i+1]??song.end)-b));
+const barAt=b=>{let i=song.bars.findLastIndex(x=>x<=b+1e-4);return Math.max(0,i)};
+const HEAD=46;
+function draw(){
+ const box=$('sheet'),W=box.clientWidth||700;box.textContent='';sys=[];if(!song)return;
+ const N=song.notes,b=song.bars;
+ const gaps=[];['R','L'].forEach(h=>{const o=[...new Set(N.filter(n=>n.hand===h).map(n=>n.beat))];o.sort((x,y)=>x-y).forEach((x,i)=>i&&gaps.push(x-o[i-1]))});gaps.sort((x,y)=>x-y);
+ const g=Math.max(.2,gaps[Math.floor(gaps.length*.1)]||1),ppb=Math.min(120,Math.max(28,25/g)),ml=maxBar();
+ const per=Math.max(1,Math.min(W>900?6:4,Math.floor((W-HEAD-18)/(ml*ppb+22))));
+ const byBar=b.map(()=>[]);N.forEach((n,i)=>byBar[barAt(n.beat)].push(i));
+ const frag=document.createDocumentFragment();
+ for(let s=0;s<b.length;s+=per){
+  const e=Math.min(b.length,s+per),idx=byBar.slice(s,e).flat(),pos=idx.map(i=>{const n=N[i],p=spell(n.midi),tre=n.hand==='R'?p.y>-6:p.y>4;return{i,n,p,tre}});
+  // 半段=5px。ト音: ミ(2)が下線、ヘ音: ソ(-10)が下線
+  const up=Math.max(12,...pos.filter(o=>o.tre).map(o=>o.p.y)),lowT=Math.min(0,...pos.filter(o=>o.tre).map(o=>o.p.y)),hiB=Math.max(0,...pos.filter(o=>!o.tre).map(o=>o.p.y)),lo=Math.min(-12,...pos.filter(o=>!o.tre).map(o=>o.p.y));
+  const st=h=>{const c={};pos.filter(o=>o.n.hand===h).forEach(o=>c[o.n.beat]=(c[o.n.beat]||0)+1);return names?Math.min(5,Math.max(1,...Object.values(c)))*15:0};
+  const topL=st('R')+16,yT=topL+(up-2)*5+10,yB=yT+(2-lowT)*5+(hiB+10)*5+26,H=yB+(-10-lo)*5+st('L')+18;
+  const ty=o=>o.tre?yT-(o.p.y-2)*5:yB-(o.p.y+10)*5;
+  const v=el('svg',{viewBox:`0 0 ${W} ${H}`,height:H,role:'img','aria-label':`${s+1}小節から${e}小節の楽譜`});v.dataset.s=s;
+  const bw=(W-HEAD-8)/per,cur=el('rect',{y:4,width:4,height:H-8,rx:2,fill:'var(--on)',visibility:'hidden'});
+  const x=(bt)=>{const k=Math.min(e-1,Math.max(s,barAt(bt))),len=Math.max(.25,(b[k+1]??song.end)-b[k]);return HEAD+(k-s)*bw+20+(bt-b[k])/len*(bw-24)};
+  if(start>0&&barAt(start)>=s&&barAt(start)<e)v.append(el('rect',{x:HEAD+(barAt(start)-s)*bw,y:0,width:bw,height:H,fill:'var(--soft)'}));
+  const right=HEAD+(e-s)*bw;
+  for(const y0 of[yT,yB])for(let l=0;l<5;l++)v.append(el('line',{x1:4,x2:right,y1:y0-l*10,y2:y0-l*10,stroke:'var(--staff)','stroke-width':1}));
+  v.append(el('text',{x:6,y:yT+7,'font-size':44,fill:'var(--ink)','font-family':'"Noto Music","Apple Symbols",serif'},'𝄞'),el('text',{x:6,y:yB-9,'font-size':34,fill:'var(--ink)','font-family':'"Noto Music","Apple Symbols",serif'},'𝄢'));
+  v.append(el('line',{x1:4,x2:4,y1:yT-40,y2:yB,stroke:'var(--ink)','stroke-width':3}));
+  for(let k=s;k<=e;k++){const X=HEAD+(k-s)*bw;if(k>s)v.append(el('line',{x1:X,x2:X,y1:yT-40,y2:yB,stroke:'var(--staff)','stroke-width':k===b.length?4:1.5}));if(k<e)v.append(el('text',{x:X+3,y:13,'font-size':13,fill:'var(--sub)'},k+1))}
+  v.append(cur);const seen={};
+  for(const o of pos){const{n,i,p}=o,X=x(n.beat),Y=ty(o),c=`var(--${n.hand})`,g=el('g',{tabindex:0,role:'button','aria-label':`${n.hand==='R'?'右手':'左手'} ${nm(n.midi,song.key)}`});g.dataset.i=i;g.style.cursor='pointer';if(!on[n.hand])g.setAttribute('opacity',.25);
+   const X2=Math.min(right-3,Math.max(X+7,x(Math.min(n.beat+n.dur,(b[e]??song.end)-.001))-7));
+   g.append(el('rect',{x:X-9,y:Y-9,width:Math.max(22,X2-X+9),height:18,fill:i===sel?'var(--on)':'transparent',rx:6}),el('rect',{x:X,y:Y-2.5,width:X2-X,height:5,rx:2.5,fill:c,opacity:.35}));
+   const bl=o.tre?2:-10,led=[];for(let q=bl-2;q>=p.y;q-=2)led.push(q);for(let q=bl+10;q<=p.y;q+=2)led.push(q);
+   led.forEach(q=>{const yy=o.tre?yT-(q-2)*5:yB-(q+10)*5;g.append(el('line',{x1:X-10,x2:X+10,y1:yy,y2:yy,stroke:'var(--staff)','stroke-width':1}))});
+   if(p.a)g.append(el('text',{x:X-19,y:Y+5,'font-size':15,fill:c},p.a));
+   g.append(el('ellipse',{cx:X,cy:Y,rx:6.4,ry:4.8,transform:`rotate(-18 ${X} ${Y})`,fill:n.dur>=2?'var(--bg)':c,stroke:c,'stroke-width':2.4}));
+   if(names){const k=n.hand+n.beat,q=seen[k]=(seen[k]??-1)+1;if(q<5)g.append(el('text',{x:X,y:n.hand==='R'?topL-2-q*15:H-6-q*15,'font-size':13,'font-weight':700,'text-anchor':'middle',fill:c},nm(n.midi,song.key)))}
+   v.append(g)}
+  frag.append(v);sys.push({v,cur,x,from:b[s],to:b[e]??song.end,s,e,yT,yB,bw})}
+ box.append(frag)}
+// 上の鍵盤
+const KL=36,KH=96,keys={};{const kb=$('kb'),wh=[];for(let m=KL;m<=KH;m++)if(![1,3,6,8,10].includes(m%12))wh.push(m);kb.setAttribute('viewBox',`0 0 ${wh.length*20} 100`);wh.forEach((m,i)=>kb.append(keys[m]=el('rect',{x:i*20+.6,y:0,width:18.8,height:97,rx:2,fill:'#fffdf8'})));for(let m=KL;m<=KH;m++)if(!keys[m])kb.append(keys[m]=el('rect',{x:wh.indexOf(m-1)*20+14,y:0,width:12,height:60,rx:1.5,fill:'#15100d'}));for(const m in keys)keys[m].dataset.f=keys[m].getAttribute('fill')}
+let lit=[];const light=ns=>{lit.forEach(m=>keys[m]?.setAttribute('fill',keys[m].dataset.f));lit=ns.map(n=>(keys[n.midi]?.setAttribute('fill',n.hand==='R'?'#f0525a':'#4a90e2'),n.midi))};
+// 音
+let ac,timer,raf,t0,playing=false,q=0,plan=[],master;
+const secs=b=>{let t=0;const T=song.tempos;for(let i=0;i<T.length&&T[i].beat<b;i++)t+=(Math.min(b,T[i+1]?.beat??b)-T[i].beat)*60/T[i].bpm;return t/+$('speed').value};
+function tone(m,at,d){const o=ac.createGain(),f=440*2**((m-69)/12),L=Math.min(2.2,.35+d);o.gain.setValueAtTime(0,at);o.gain.linearRampToValueAtTime(.24,at+.006);o.gain.exponentialRampToValueAtTime(.07,at+Math.min(.5,L*.5));o.gain.exponentialRampToValueAtTime(.0005,at+L);o.connect(master);[[1,1],[2,.42],[3,.16],[4,.07]].forEach(([h,a])=>{if(f*h>9000)return;const s=ac.createOscillator(),g=ac.createGain();s.frequency.value=f*h;g.gain.value=a;s.connect(g).connect(o);s.start(at);s.stop(at+L+.02)})}
+function audio(){ac??=new(window.AudioContext||webkitAudioContext)();ac.resume();if(!master){master=ac.createDynamicsCompressor();master.connect(ac.destination)}}
+function play(){if(!song)return;audio();playing=true;$('play').textContent='止める';const s0=secs(start);plan=song.notes.filter(n=>n.beat>=start-1e-4&&on[n.hand]).map(n=>({n,a:secs(n.beat)-s0,z:secs(n.beat+n.dur)-s0}));q=0;t0=ac.currentTime+.12;const end=secs(song.end)-s0;
+ const feed=()=>{while(q<plan.length&&plan[q].a+t0<ac.currentTime+.25){const p=plan[q++];tone(p.n.midi,Math.max(ac.currentTime,p.a+t0),p.z-p.a)}};feed();timer=setInterval(feed,60);
+ const marks=song.bars.map(b=>secs(b)-s0);let last=-1;
+ const tick=()=>{const t=ac.currentTime-t0;if(t>end+.2)return stop();let k=marks.findLastIndex(m=>m<=t);k=Math.max(k,barAt(start));const a=marks[k],z=marks[k+1]??end,bt=song.bars[k]+Math.max(0,Math.min(1,(t-a)/(z-a||1)))*((song.bars[k+1]??song.end)-song.bars[k]);
+  sys.forEach((s,i)=>{const h=k>=s.s&&k<s.e;s.cur.setAttribute('visibility',h?'visible':'hidden');if(h){s.cur.setAttribute('x',s.x(bt)-2);if(i!==last){last=i;const r=s.v.getBoundingClientRect();if(r.bottom>innerHeight||r.top<80)s.v.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}}});
+  light(plan.filter(p=>p.a<=t&&p.z>t+.03).map(p=>p.n));raf=requestAnimationFrame(tick)};tick()}
+function stop(){playing=false;clearInterval(timer);cancelAnimationFrame(raf);$('play').textContent='再生';light([]);sys.forEach(s=>s.cur.setAttribute('visibility','hidden'));if(master){master.disconnect();master=null}}
+$('play').onclick=()=>playing?stop():play();
+// 表示
+function show(keep){stop();sel=-1;$('edit').hidden=true;if(!keep){hist=[];start=0}$('undo').disabled=!hist.length;const N=song.notes;$('title').value=song.title;$('empty').hidden=true;$('has').hidden=false;$('bar').hidden=false;
+ const c=h=>N.filter(n=>n.hand===h).length,span=Math.max(0,...['R','L'].flatMap(h=>Object.values(N.filter(n=>n.hand===h).reduce((o,n)=>((o[n.beat]??=[]).push(n.midi),o),{})).map(a=>Math.max(...a)-Math.min(...a)))),deg=[1,2,2,3,3,4,5,5,6,6,7,7,8];
+ $('info').textContent=`${song.bars.length}小節、右手${c('R')}音、左手${c('L')}音、1分間に${song.bpm}拍${song.tempos.length>1?'(途中で変化)':''}、${song.source.type}から読み込み。`+(span?`片手で同時に押さえる幅は最大${span>12?'8度より広い音程':deg[span]+'度'}です。`:'和音はありません。');
+ $('warn').textContent='';[...(raw?.warnings||[]),...extra].forEach(w=>{const l=document.createElement('li');l.textContent=w;$('warn').append(l)});
+ $('beatfix').hidden=!ev&&song.source.type!=='楽譜の画像';$('bpm').value=song.bpm;$('bpb').parentNode.hidden=!ev;$('bpb').value=song.beatsPerBar;$('refit').textContent=ev?'拍をそろえ直す':'速さを変える';
+ const T=$('tracks');T.textContent='';T.hidden=!raw||raw.kind==='録音'||raw.kind==='楽譜の画像'&&raw.tracks.length<3||raw.tracks.length===1&&hands[0]==='R';if(!T.hidden)raw.tracks.forEach((t,i)=>{const d=document.createElement('div'),s=document.createElement('select'),l=document.createElement('label');s.id='trk'+i;l.htmlFor=s.id;l.textContent=`${t.name||'パート'}${raw.tracks.length>1?' '+(i+1):''}(${t.notes.length}音)`;[['R','右手'],['L','左手'],['split','自動で左右に分ける'],['off','使わない']].forEach(([v,n])=>s.add(new Option(n,v,false,hands[i]===v)));s.onchange=()=>{const h=[...hands];h[i]=s.value;if(h.every(x=>x==='off')){s.value=hands[i];return msg('少なくとも1つのパートを使ってください。')}hands=h;song=Kyoku.build(raw,hands,song.source.file);show()};d.append(l,s);T.append(d)});
+ draw()}
+function setRaw(r,file){raw=r;pics([]);hands=Kyoku.guessHands(r);extra=hands.includes('off')?['使わないパートがあります。下の欄で、右手と左手にするパートを選べます。']:[];song=Kyoku.build(r,hands,file);show()}
+const fail=e=>{console.error(e);msg(e instanceof Error&&/[ぁ-ん]/.test(e.message)?e.message:'このファイルは読み込めませんでした。別のファイルでお試しください。')};
+const script=u=>new Promise((ok,ng)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>ng(new Error('録音の読み取りに必要な部品を読み込めませんでした。通信を確認して、もう一度お試しください。'));document.head.append(s)});
+let model;
+async function fromAudio(buf,file){
+ msg('録音を開いています…');let a;try{a=await new OfflineAudioContext(1,1,22050).decodeAudioData(buf)}catch{throw new Error('この録音の形式は開けませんでした。MP3、M4A、WAVでお試しください。')}
+ const sec=Math.min(a.duration,180),o=new OfflineAudioContext(1,Math.ceil(sec*22050),22050),s=o.createBufferSource();s.buffer=a;s.connect(o.destination);s.start();const y=(await o.startRendering()).getChannelData(0);
+ $('prog').hidden=false;$('prog').removeAttribute('value');msg('読み取りの準備をしています…');
+ if(!window.tf)await script('lib/tf.min.js');if(!window.BasicPitchNotes)await script('lib/basic-pitch-notes.js');model??=await Kyoku.loadModel('lib/basic-pitch-model.json');
+ msg('音を1つずつ聞き取っています。曲の長さと同じくらいかかることがあります。');
+ const got=await Kyoku.transcribe(y,model,p=>$('prog').value=p);const title=file.replace(/\.[^.]+$/,'');const r=Kyoku.fromSeconds(got,{beatsPerBar:4,title});
+ ev=got;r.warnings.push('録音からの読み取りは下書きです。余分な音や抜けた音があるので、聴きながら直してください。速さや小節がずれているときは、下の欄でそろえ直せます。');if(a.duration>180)r.warnings.push('長い録音のため、最初の3分だけを読み取りました。');setRaw(r,file)}
+$('refit').onclick=()=>{const v=+$('bpm').value;if(!(v>=30&&v<=240))return msg('1分間の拍の数は、30から240の間で入れてください。');if(!ev){stop();song.bpm=v;song.tempos=[{beat:0,bpm:v}];return show(true)}if(hist.length&&!sure){sure=true;return msg('そろえ直すと、直した音符が読み込み直後に戻ります。よければ、もう一度押してください。')}sure=false;const r=Kyoku.fromSeconds(ev,{bpm:v,beatsPerBar:+$('bpb').value,title:song.title});r.warnings=raw.warnings;setRaw(r,song.source.file)};
+$('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f||busy)return;busy=true;stop();
+ try{const n=f.name.toLowerCase();if(/\.pdf$|\.(png|jpe?g|heic|webp)$/.test(n)||f.type.startsWith('image/'))return await photos([f]);
+  if(/\.(mscz|mscx)$/.test(n))throw new Error('MuseScoreのファイルは、MuseScoreで「エクスポート」からMusicXMLに変えてから選んでください。');
+  const buf=await f.arrayBuffer(),au=f.type.startsWith('audio/')&&!/midi?/.test(f.type)||/\.(mp3|m4a|wav|aac|ogg|flac)$/.test(n);
+  if(au)await fromAudio(buf,f.name);else{const r=await Kyoku.readScore(buf);ev=null;setRaw(r,f.name)}if(!/写真/.test($('msg').textContent))msg('読み込みました。')}catch(x){fail(x)}finally{busy=false;$('prog').hidden=true}};
+const pics=l=>{$('pics').querySelectorAll('img').forEach(i=>URL.revokeObjectURL(i.src));$('pics').textContent='';$('orig').hidden=!l.length;l.forEach(f=>{const p=/\.pdf$/i.test(f.name),e=document.createElement(p?'p':'img');if(p)e.textContent=`${f.name}(PDFは、もとのファイルと見くらべてください)`;else{e.src=URL.createObjectURL(f);e.alt='もとの楽譜'}$('pics').append(e)})};
+async function photos(l){
+ $('prog').hidden=false;$('prog').value=0;const t0=Date.now();let first=true;const base={load:0,lines:.25,staffs:.55,notes:.6},w={load:.25,lines:.3,staffs:.05,notes:.4};
+ const r=await Kyoku.readImageRaw(l,s=>{const pp=(base[s.step]+w[s.step]*s.p),n=s.pages||1;$('prog').value=s.step==='load'?pp:.25+((s.page+(pp-.25)/.75)/n)*.75;msg(s.text+'…'+(s.step==='load'&&s.p<.85&&Date.now()-t0>4000?'(初めてのときは数分かかることがあります)':'画面を開いたままお待ちください。'))});
+ ev=null;setRaw(r,'');song.title=fresh('しゃしんの きょく');$('title').value=song.title;pics(l);msg('読み取りました。曲の名前を付けて、もとの写真と見くらべてください。')}
+$('photo').onchange=async e=>{const l=[...e.target.files];e.target.value='';if(!l.length||busy)return;busy=true;stop();try{await photos(l)}catch(x){fail(x)}finally{busy=false;$('prog').hidden=true}};
+// 練習画面と同じ保存場所に入れる
+const KEY='hoshi-piano-songs',list=()=>{try{const a=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(a)?a:[]}catch{return[]}};
+const fresh=t=>{const h=new Set(list().map(s=>s.title));let n=t,i=2;while(h.has(n))n=t+' '+i++;return n};
+$('title').oninput=()=>song&&(song.title=$('title').value);
+$('use').onclick=()=>{stop();if(!song.notes.length)return $('cmsg').textContent='音符がありません。';song.title=fresh((song.title||'').trim()||'なまえのない きょく');
+ try{localStorage.setItem(KEY,JSON.stringify([...list(),song]));const S=JSON.parse(localStorage.getItem('hoshi-piano')||'{}');localStorage.setItem('hoshi-piano',JSON.stringify({wait:1,...S,v:4,rate:S.v>=3?S.rate:1,title:song.title}));location.href='../'}catch{msg('この端末に保存できませんでした。いらない曲を消してから、もう一度お試しください。');scrollTo(0,0)}};
+$('bar').hidden=true;
+// 修正
+const push=()=>{hist.push(JSON.stringify(song.notes));if(hist.length>100)hist.shift();$('undo').disabled=false};
+function pick(i){sel=i;const n=song.notes[i];$('edit').hidden=!n;if(n){$('ename').textContent=`${n.hand==='R'?'右手':'左手'}の${nm(n.midi,song.key)}、${n.dur}拍`;if(!playing){audio();tone(n.midi,ac.currentTime+.02,.5)}}draw()}
+const sorted=n=>{song.notes.sort((a,b)=>a.beat-b.beat||a.midi-b.midi);return song.notes.indexOf(n)};
+$('edit').onclick=e=>{const a=e.target.dataset.e,n=song.notes[sel];if(!a||!n)return;if(a==='close')return pick(-1);stop();push();if(a==='del'){song.notes.splice(sel,1);return pick(-1)}
+ if(a==='up')n.midi=Math.min(108,n.midi+1);if(a==='down')n.midi=Math.max(21,n.midi-1);if(a==='hand')n.hand=n.hand==='R'?'L':'R';if(a==='long')n.dur=Math.min(16,n.dur+(n.dur<1?.25:.5));if(a==='short')n.dur=Math.max(.25,n.dur-(n.dur<=1?.25:.5));pick(sorted(n))};
+$('undo').onclick=()=>{stop();song.notes=JSON.parse(hist.pop());$('undo').disabled=!hist.length;pick(-1)};
+$('sheet').onclick=e=>{const v=e.target.closest('svg');if(!v)return;const g=e.target.closest('g');if(g&&!adding)return pick(+g.dataset.i);
+ const s=sys.find(z=>z.v===v),r=v.getBoundingClientRect(),k=(v.viewBox.baseVal.width)/r.width,X=(e.clientX-r.left)*k,Y=(e.clientY-r.top)*k,bar=Math.min(s.e-1,s.s+Math.max(0,Math.floor((X-HEAD)/s.bw)));
+ if(!adding){stop();start=song.bars[bar]===start?0:song.bars[bar];return pick(-1)}
+ const b0=song.bars[bar],len=(song.bars[bar+1]??song.end)-b0,bt=b0+Math.min(len-.25,Math.max(0,Math.round(((X-HEAD-(bar-s.s)*s.bw-20)/(s.bw-24)*len)*2)/2)),tre=Y<(s.yT+s.yB-40)/2,y=Math.round(tre?(s.yT-Y)/5+2:(s.yB-Y)/5-10),st=((y%7)+7)%7,f=song.key||0,ord=f>=0?[3,0,4,1,5,2,6]:[6,2,5,1,4,0,3];
+ const n={beat:bt,dur:Math.min(1,len),midi:Math.max(21,Math.min(108,60+Math.floor(y/7)*12+[0,2,4,5,7,9,11][st]+(ord.slice(0,Math.abs(f)).includes(st)?Math.sign(f):0))),hand:tre?'R':'L'};stop();push();song.notes.push(n);pick(sorted(n))};
+$('sheet').onkeydown=e=>{const g=e.target.closest?.('g');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pick(+g.dataset.i)}};
+const tog=(b,f)=>b.onclick=()=>{const v=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',v);f(v);stop();draw()};
+tog($('hr'),v=>on.R=v);tog($('hl'),v=>on.L=v);tog($('nm'),v=>names=v);tog($('add'),v=>{adding=v;msg('')});$('speed').onchange=stop;
+let lw=0;const ro=new ResizeObserver(()=>{const w=$('sheet').clientWidth;if(w!==lw){lw=w;draw()}});
+const boot=d=>{if(d?.song){song=d.song;raw=d.raw;ev=d.ev;hands=d.hands||[];extra=d.extra||[];const h=d.hist||[];show();hist=h;$('undo').disabled=!h.length}ro.observe($('sheet'))};
+boot();
+}
+</script></body></html>
