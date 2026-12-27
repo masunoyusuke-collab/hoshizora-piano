@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>ほしぞらピアノ</title>
-<meta name="claude:search" content="子供向けのピアノ練習ゲーム。「きらきらぼし」など11曲と、楽譜データから追加した曲の音符が夜空から鍵盤に落ちてきて、画面の鍵盤かMIDI接続の電子ピアノで弾く。正しく弾くと星座の絵がつながり、最後まで弾くと「ほしずかん」に集まる。上に2小節ずつの楽譜も出る。片手練習、ゆっくり、正しい音を待つ機能つき。falling notes piano practice game for kids, similar to Synthesia or Simply Piano.">
+<meta name="claude:search" content="子供向けのピアノ練習ゲーム。「きらきらぼし」など21曲と、楽譜データから追加した曲の音符が夜空から鍵盤に落ちてきて、画面の鍵盤かMIDI接続の電子ピアノで弾く。正しく弾くと星座の絵がつながり、最後まで弾くと「ほしずかん」に集まる。上に2小節ずつの楽譜も出る。片手練習、ゆっくり、正しい音を待つ機能つき。falling notes piano practice game for kids, similar to Synthesia or Simply Piano.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
@@ -58,6 +58,7 @@ textarea{width:100%;margin-top:12px;font:inherit;font-size:16px;border:3px solid
 .stars{display:flex;justify-content:center;gap:8px}
 .stars svg{width:clamp(56px,10vw,92px)}
 #end>div,#pause>div{text-align:center}
+#endL{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;margin-top:12px}#endL i{height:18px;border-radius:9px;background:#dcdfce;overflow:hidden;display:block}#endL u{display:block;height:100%;background:#2b7a80;border-radius:9px}
 #end p{font-size:20px;font-weight:700;margin:10px 0 0}
 .pic{background:var(--sky);border-radius:22px;display:block;width:100%}
 #prize{width:min(300px,70%);margin:12px auto 0}
@@ -109,6 +110,7 @@ input[type=checkbox]{width:28px;height:28px;accent-color:#c4402a;flex:none}
   <div class="sheet" id="end" hidden><div>
     <div class="stars" id="starRow"></div>
     <h2 id="endT"></h2>
+    <div id="endL"></div>
     <svg id="prize" class="pic" viewBox="0 0 100 100"></svg>
     <p id="endP"></p>
     <button class="go" id="bAgain">もういちど</button>
@@ -143,12 +145,14 @@ input[type=checkbox]{width:28px;height:28px;accent-color:#c4402a;flex:none}
       <li>つなぐには、MIDI対応のブラウザアプリでこのページを開く必要があります。</li>
     </ul>
     <label class="chk"><input type="checkbox" id="cScore">弾いている間、上に楽譜も出す</label>
+    <label class="chk"><input type="checkbox" id="cLen">押している長さも見る</label>
     <label class="chk"><input type="checkbox" id="cSound">電子ピアノで弾いた音を、画面からも鳴らす</label>
     <h3>遊び方</h3>
     <ul>
       <li>「まっててくれる」は、正しい音を弾くまで音符が止まって待ちます。「とまらない」は、曲に合わせて弾きます。</li>
       <li>はやさは、始める前と「おやすみ」の画面で、30%から160%まで変えられます。100%がその曲の目安です。</li>
       <li>片手のときは、もう片方の手の音が自動で鳴ります。</li>
+      <li>押している長さは、星の数には入りません。小さなお子さんには、上の設定で消すこともできます。</li>
       <li>最後まで弾くと、必ず星が1つ以上と星座がもらえます。集めた星座は、このiPadの中にだけ残ります。</li>
       <li>音が出ないときは、iPadの音量と消音を確かめてください。</li>
     </ul>
@@ -187,6 +191,16 @@ const TUNES=[
  tune('よろこびの うた',2,108,4,'ミ ミ ファ ソ|ソ ファ ミ レ|ド ド レ ミ|ミ:1.5 レ:.5 レ:2|ミ ミ ファ ソ|ソ ファ ミ レ|ド ド レ ミ|レ:1.5 ド:.5 ド:2|レ レ ミ ド|レ ミ:.5 ファ:.5 ミ ド|レ ミ:.5 ファ:.5 ミ レ|ド レ ソ,:2|ミ ミ ファ ソ|ソ ファ ミ レ|ド ド レ ミ|レ:1.5 ド:.5 ド:2','ド|ソ|ド|ソ|ド|ソ|ド|ソ ド|ソ|ソ|ソ|ド ソ|ド|ソ|ド|ソ ド'),
  tune('ジングルベル',2,120,4,"ミ ミ ミ:2|ミ ミ ミ:2|ミ ソ ド:1.5 レ:.5|ミ:4|ファ ファ ファ:1.5 ファ:.5|ファ ミ ミ ミ:.5 ミ:.5|ミ レ レ ミ|レ:2 ソ:2|ミ ミ ミ:2|ミ ミ ミ:2|ミ ソ ド:1.5 レ:.5|ミ:4|ファ ファ ファ:1.5 ファ:.5|ファ ミ ミ ミ:.5 ミ:.5|ソ ソ ファ レ|ド:4",'ド|ド|ド|ド|ファ|ド|ソ|ソ|ド|ド|ド|ド|ファ|ド|ソ|ド'),
  tune('さくら さくら',3,84,4,"ラ ラ シ:2|ラ ラ シ:2|ラ シ ド' シ|ラ シ:.5 ラ:.5 ファ:2|ミ ド ミ ファ|ミ ミ:.5 ド:.5 シ,:2|ラ シ ド' シ|ラ シ:.5 ラ:.5 ファ:2|ミ ド ミ ファ|ミ ミ:.5 ド:.5 シ,:2|ラ ラ シ:2|ラ ラ シ:2|ミ ファ シ:.5 ラ:.5 ファ|ミ:4",'ラ|ラ|ラ|ファ|ド|ミ|ラ|ファ|ド|ミ|ラ|ラ|ファ|ミ'),
+ tune('おたんじょうびの うた',2,100,3,"- - ソ:.75 ソ:.25|ラ ソ ド'|シ:2 ソ:.75 ソ:.25|ラ ソ レ'|ド':2 ソ:.75 ソ:.25|ソ' ミ' ド'|シ ラ ファ':.75 ファ':.25|ミ' ド' レ'|ド':3",'-|ド|ソ|ソ|ド|ド|ファ|ソ|ド'),
+ tune('こぎつね',1,104,4,"ド レ ミ ファ|ソ ソ ソ ソ|ラ ファ ド' ラ|ソ:2 -:2|ラ ファ ド' ラ|ソ:2 -:2|ソ ファ ファ ファ|ファ ミ ミ ミ|ミ レ レ ソ,|ミ:2 -:2|ソ ファ ファ ファ|ファ ミ ミ ミ|ミ レ レ ミ|ド:2 -:2",'ド|ド|ファ|ド|ファ|ド|ソ|ド|ソ|ド|ソ|ド|ソ|ド'),
+ tune('もみの き',3,96,3,'- - ソ,|ド:.75 ド:.25 ド レ|ミ:.75 ミ:.25 ミ:1.5 ド:.5|レ:.5 ミ:.5 ファ シ,|レ ド -:.5 ソ:.5|ソ:.5 ミ:.5 ラ:1.5 ソ:.5|ソ:.75 ファ:.25 ファ:1.5 ファ:.5|ファ:.5 レ:.5 ソ:1.5 ファ:.5|ファ:.75 ミ:.25 ミ ソ,|ド:.75 ド:.25 ド レ|ミ:.75 ミ:.25 ミ:1.5 ド:.5|レ:.5 ミ:.5 ファ シ,|レ ド -','-|ド|ド|ソ|ド|ド|ファ|ソ|ド|ド|ド|ソ|ド'),
+ tune('ゆかいな まきば',2,112,4,'ド ド ド ソ,|ラ, ラ, ソ,:2|ミ ミ レ レ|ド:3 ソ,|ド ド ド ソ,|ラ, ラ, ソ,:2|ミ ミ レ レ|ド:3 ソ,:.5 ソ,:.5|ド ド ド ソ,:.5 ソ,:.5|ド ド ド -|ド:.5 ド:.5 ド ド:.5 ド:.5 ド|ド:.5 ド:.5 ド:.5 ド:.5 ド ド|ド ド ド ソ,|ラ, ラ, ソ,:2|ミ ミ レ レ|ド:4','ド|ファ ド|ソ|ド|ド|ファ ド|ソ|ド|ド|ド|ド|ド|ド|ファ ド|ソ|ド'),
+ tune('せいじゃの こうしん',2,132,4,'- ド ミ ファ|ソ:4|- ド ミ ファ|ソ:4|- ド ミ ファ|ソ:2 ミ:2|ド:2 ミ:2|レ:4|- ミ ミ レ|ド:3 ド|ミ:2 ソ ソ|ファ:4|- - ミ ファ|ソ:2 ミ:2|ド:2 レ:2|ド:4','-|ド|ド|ド|ド|ド|ド|ソ|ソ|ド|ド|ファ|ファ|ド|ド ソ|ド'),
+ tune('アルプス いちまんじゃく',2,120,4,"ド' ド' レ' ミ'|ド' ミ' レ' ソ|ド' ド' レ' ミ'|ド':2 シ:2|ド' ド' レ' ミ'|ファ' ミ' レ' ド'|シ ソ ラ シ|ド':2 ド':2|ラ:1.5 シ:.5 ラ ソ|ラ シ ド':2|ソ:1.5 ラ:.5 ソ ファ|ミ:2 ソ:2|ラ:1.5 シ:.5 ラ ソ|ラ シ ド' ラ|ソ ド' シ レ'|ド':2 ド':2",'ド|ド ソ|ド|ド ソ|ド|ファ|ソ|ド|ファ|ファ|ド|ド|ファ|ファ|ソ|ド'),
+ tune('ボートを こごう',2,96,3,"ド:1.5 ド:1.5|ド:1 レ:.5 ミ:1.5|ミ:1 レ:.5 ミ:1 ファ:.5|ソ:3|ド':.5 ド':.5 ド':.5 ソ:.5 ソ:.5 ソ:.5|ミ:.5 ミ:.5 ミ:.5 ド:.5 ド:.5 ド:.5|ソ:1 ファ:.5 ミ:1 レ:.5|ド:3",'ド|ド|ド|ド|ド|ド|ソ|ド'),
+ tune('もろびと こぞりて',3,120,4,"ド':2 シ:1.5 ラ:.5|ソ:3 ファ|ミ:2 レ:2|ド:3 ソ|ラ:3 ラ|シ:3 シ|ド':3 ド'|ド' シ ラ ソ|ソ:1.5 ファ:.5 ミ ド'|ド' シ ラ ソ|ソ:1.5 ファ:.5 ミ ミ|ミ ミ ミ ミ:.5 ファ:.5|ソ:3 ファ:.5 ミ:.5|レ レ レ レ:.5 ミ:.5|ファ:3 ミ:.5 レ:.5|ド ド':2 ラ|ソ:1.5 ファ:.5 ミ ファ|ミ:2 レ:2|ド:4",'ド|ド|ド ソ|ド|ファ|ソ|ド|ド|ド|ド|ド|ド|ド|ソ|ソ|ド ファ|ド|ド ソ|ド'),
+ tune('おお スザンナ',3,120,4,'- - - ド:.5 レ:.5|ミ ソ ソ:1.5 ラ:.5|ソ ミ ド:1.5 レ:.5|ミ ミ レ ド|レ:3 ド:.5 レ:.5|ミ ソ ソ:1.5 ラ:.5|ソ ミ ド:1.5 レ:.5|ミ ミ レ レ|ド:3 -|ファ:2 ファ:2|ラ ラ:2 ラ|ソ ソ ミ ド|レ:3 ド:.5 レ:.5|ミ ソ ソ:1.5 ラ:.5|ソ ミ ド:1.5 レ:.5|ミ ミ レ レ|ド:4','-|ド|ド|ド|ソ|ド|ド|ド ソ|ド|ファ|ファ|ド|ソ|ド|ド|ド ソ|ド'),
+ tune('アメイジング グレイス',3,84,3,'- - ソ,|ド:2 ミ:.5 ド:.5|ミ:2 レ|ド:2 ラ,|ソ,:2 ソ,|ド:2 ミ:.5 ド:.5|ミ:2 レ|ソ:3|- - ミ|ソ:2 ミ:.5 ド:.5|ミ:2 レ|ド:2 ラ,|ソ,:2 ソ,|ド:2 ミ:.5 ド:.5|ミ:2 レ|ド:3','-|ド|ド|ファ|ド|ド|ド|ソ|ソ|ド|ド|ファ|ド|ド|ソ|ド'),
  tune('きよしこの よる',3,96,3,"ソ:1.5 ラ:.5 ソ|ミ:3|ソ:1.5 ラ:.5 ソ|ミ:3|レ':2 レ'|シ:3|ド':2 ド'|ソ:3|ラ:2 ラ|ド':1.5 シ:.5 ラ|ソ:1.5 ラ:.5 ソ|ミ:3|ラ:2 ラ|ド':1.5 シ:.5 ラ|ソ:1.5 ラ:.5 ソ|ミ:3|レ':2 レ'|ファ':1.5 レ':.5 シ|ド':3|ミ':3|ド' ソ ミ|ソ:1.5 ファ:.5 レ|ド:3|ド:3",'ド|ド|ド|ド|ソ|ソ|ド|ド|ファ|ファ|ド|ド|ファ|ファ|ド|ド|ソ|ソ|ド|ド|ド|ソ|ド|ド')
 ];
 /* 曲データを確かめて整える。だめなら null */
@@ -220,11 +234,15 @@ const picSVG=(p,on)=>{const [,L,dots]=p,c=on?'#ffe9a3':'#3f7a83';return (on?`<po
 const starSVG=on=>`<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 8 62 35 92 38 70 58 76 88 50 72 24 88 30 58 8 38 38 35Z" fill="${on?'#f5b942':'#dcdfce'}" stroke="${on?'#f5b942':'#dcdfce'}" stroke-width="8" stroke-linejoin="round"/></svg>`;
 
 /* 保存 */
-let S={hand:'R',rate:1,song:0,wait:1,label:true,score:true,sound:false,got:[]};
+let S={hand:'R',rate:1,song:0,wait:1,label:true,score:true,len:true,sound:false,got:[]};
 try{S={...S,...JSON.parse(localStorage.getItem('hoshi-piano')||'{}')}}catch(e){}
-if(!Array.isArray(S.got))S.got=[];S.rate=S.v===3?Math.min(1.6,Math.max(.3,+S.rate||1)):1;delete S.bpm;
+if(!Array.isArray(S.got))S.got=[];S.rate=S.v>=3?Math.min(1.6,Math.max(.3,+S.rate||1)):1;delete S.bpm;
 try{SONGS.push(...JSON.parse(localStorage.getItem('hoshi-piano-songs')||'[]').map(clean).filter(Boolean))}catch(e){}
-if(!(S.v>=2)&&S.song>0)S.song+=BUILT-1;S.v=3;if(!SONGS[S.song])S.song=0;SONG=SONGS[S.song];LEN=SONG.end;
+if(!(S.v>=4)){ // 前の版は番号で覚えていた
+  const old=['きらきらぼし','メリーさんの ひつじ','ちょうちょう','かえるの うた','ぶんぶんぶん','ロンドンばし','かねが なる','よろこびの うた','ジングルベル','さくら さくら','きよしこの よる'],n=S.v>=2?11:1;
+  S.title=S.song<n?old[S.song|0]:SONGS[BUILT+S.song-n]?.title;S.v=4}
+SONGS=[...SONGS.slice(0,BUILT).sort((a,b)=>a.level-b.level),...SONGS.slice(BUILT)];
+S.song=Math.max(0,SONGS.findIndex(g=>g.title===S.title));SONG=SONGS[S.song];LEN=SONG.end;
 const save=()=>{try{localStorage.setItem('hoshi-piano',JSON.stringify(S))}catch(e){}};
 
 /* 音 */
@@ -278,7 +296,7 @@ const begin=demo=>{
 const nextBeat=()=>{const n=G.mine.find(n=>!n.hit&&!n.miss);return n?n.beat:Infinity};
 const PRAISE=['いいね!','じょうず!','そのちょうし!','きれいな おと!','ばっちり!'];
 const good=n=>{
-  n.hit=1;G.hits++;G.idle=0;flash(n.midi,'ok-'+n.hand,300);
+  n.hit=1;n.held=1;(holding[n.midi]?.g===G&&holding[n.midi].fresh===G.hits?holding[n.midi]:holding[n.midi]={g:G,t:performance.now(),bps:G.bps,notes:[]}).notes.push(n);G.hits++;holding[n.midi].fresh=G.hits;G.idle=0;flash(n.midi,'ok-'+n.hand,300);
   if(!n.tried)G.streak++;
   if(G.streak&&G.streak%8===0)say(G.streak+'こ れんぞく!',1);else if(G.hits%4===1)say(PRAISE[Math.floor(G.hits/4)%PRAISE.length],1);
   const g=geo[n.midi];if(g&&!calm)for(let i=0;i<12;i++){const a=Math.random()*6.28,v=60+Math.random()*170;sparks.push({x:g.x+g.w/2,y:H-14,vx:Math.cos(a)*v,vy:-Math.abs(Math.sin(a)*v)*1.5,l:1,c:n.hand==='R'?'#ff9470':'#8ee3d2'})}
@@ -288,8 +306,21 @@ const bad=(m,target)=>{
   if(target){target.tried=1;say(m<target.midi?'もうちょっと みぎ →':m>target.midi?'← もうちょっと ひだり':'もういちど')}
   else say('おんぷが くるまで まってね');
 };
+/* 押している長さ: 音符の長さと、実際に押していた時間を比べる */
+let holding={};
+const LONG='ながさも ぴったり!';
+const judge=(m,end)=>{
+  const h=holding[m];if(!h)return;delete holding[m];if(!G||h.g!==G)return;
+  const sec=(performance.now()-h.t)/1000;
+  h.notes.forEach(n=>{const want=n.dur/h.bps;n.held=0;if(want<.3){n.len='ok';return} // とても短い音は、触れば合格
+    const q=sec/want;n.len=!end&&q<(n.dur>=2?.65:.5)?'short':!G.wait&&sec>want*1.5+.4?'long':'ok';
+    if(!S.len||G.over)return;
+    if(n.len==='short'){n.cut=1;if(n.dur>=1.5)say('もうちょっと ながく おしてね')}
+    else if(n.len==='long')say('はやめに はなしてね');
+    else if(n.dur>=2)say(LONG,1)});
+};
 const press=(m,fromMidi)=>{
-  audio();if(!fromMidi||S.sound){ringing[m]?.();ringing[m]=tone(m,.5)}
+  judge(m);audio();if(!fromMidi||S.sound){ringing[m]?.();ringing[m]=tone(m,.5)}
   const e=keys[m];if(e)e.classList.add('down');
   if(!G||!G.run||G.demo||G.over)return;
   if(G.wait){
@@ -305,16 +336,18 @@ const press=(m,fromMidi)=>{
     else if(G.pos>-1)bad(m,near[0]);
   }
 };
-const release=m=>{ringing[m]?.();delete ringing[m];keys[m]&&keys[m].classList.remove('down')};
+const release=m=>{judge(m);ringing[m]?.();delete ringing[m];keys[m]&&keys[m].classList.remove('down')};
 
 const finish=()=>{
-  G.over=true;const g=G;
+  Object.keys(holding).forEach(m=>judge(m,true));G.over=true;const g=G;
   setTimeout(()=>{if(G!==g)return;G=null;$('hud').hidden=true;clearNext();scoreOn();
     if(g.demo){show('start');return}
     const tot=g.mine.length,first=g.mine.filter(n=>n.hit&&!n.tried).length/tot,st=first>=.9?3:first>=.7?2:1,p=PICS[g.pic],isNew=!S.got.includes(g.pic);
     if(isNew){S.got.push(g.pic);save()}
     $('starRow').innerHTML=[1,2,3].map(i=>starSVG(i<=st)).join('');
     $('endT').textContent=st===3?'すごい! だいせいこう!':st===2?'とっても じょうず!':'さいごまで ひけたね!';
+    const L=g.mine.filter(n=>n.len),ok=L.filter(n=>n.len==='ok').length,pc=L.length?ok/L.length:0;
+    $('endL').hidden=!S.len||!L.length;$('endL').innerHTML=`<b>おとの ながさ</b><i><u style="width:${Math.round(pc*100)}%"></u></i><b>${ok}/${L.length}</b>`;
     $('prize').innerHTML=picSVG(p,true);
     $('endP').textContent=isNew?`「${p[0]}」の せいざを みつけたよ!`:`「${p[0]}」の せいざが ひかったよ!`;
     show('end');fanfare();
@@ -410,7 +443,7 @@ const drawPic=(p,frac,x,y,s,al)=>{
   if(frac>=1){cx.fillStyle='#ffe9a3';dots.forEach(([a,b])=>{cx.beginPath();cx.arc(a,b,2.4,0,7);cx.fill()})}
   cx.restore();
 };
-const rr=(x,y,w,h,r)=>{r=Math.min(r,w/2,h/2);cx.beginPath();cx.moveTo(x+r,y);cx.arcTo(x+w,y,x+w,y+h,r);cx.arcTo(x+w,y+h,x,y+h,r);cx.arcTo(x,y+h,x,y,r);cx.arcTo(x,y,x+w,y,r);cx.closePath()};
+const rr=(x,y,w,h,r)=>{r=Math.max(0,Math.min(r,w/2,h/2));cx.beginPath();cx.moveTo(x+r,y);cx.arcTo(x+w,y,x+w,y+h,r);cx.arcTo(x+w,y+h,x,y+h,r);cx.arcTo(x,y+h,x,y,r);cx.arcTo(x,y,x+w,y,r);cx.closePath()};
 const draw=dt=>{
   if(!bg)return;cx.drawImage(bg,0,0,W,H);
   if(G){
@@ -421,11 +454,11 @@ const draw=dt=>{
     cx.fillStyle='rgba(255,248,230,.28)';cx.fillRect(0,line-3,W,3);
     cx.textAlign='center';cx.textBaseline='middle';
     G.notes.forEach(n=>{
-      const g=geo[n.midi];if(!g)return;if(n.mine&&n.hit)return;
-      const y=line-(n.beat-G.pos)*u,h=Math.max(8,n.dur*u-8);if(y<-10||y-h>H+20)return;
-      const mine=n.mine||G.demo;cx.globalAlpha=n.miss?.25:mine?1:.28;
-      const x=g.x+4,w=g.w-8;cx.fillStyle=n.hand==='R'?'#ff9470':'#8ee3d2';rr(x,y-h,w,h,16);cx.fill();
-      cx.fillStyle='rgba(255,255,255,.35)';rr(x+5,y-h+5,6,h-10,3);cx.fill();
+      const g=geo[n.midi];if(!g)return;if(n.mine&&n.hit&&(!S.len||n.beat+n.dur<=G.pos||n.len==='ok'))return;
+      let y=line-(n.beat-G.pos)*u,h=Math.max(8,n.dur*u-8);if(n.hit&&y>line){h-=y-line;y=line;if(h<4)return}if(y<-10||y-h>H+20)return;
+      const mine=n.mine||G.demo;cx.globalAlpha=n.miss||n.cut?.25:mine?1:.28;
+      const x=g.x+4,w=g.w-8;cx.fillStyle=n.held?'#ffe9a3':n.hand==='R'?'#ff9470':'#8ee3d2';rr(x,y-h,w,h,16);cx.fill();
+      if(h>16){cx.fillStyle='rgba(255,255,255,.35)';rr(x+5,y-h+5,6,h-10,3);cx.fill()}
       if(mine&&S.label&&h>12&&w>14){cx.fillStyle='#0b2a33';cx.font=`900 ${Math.min(w*.42,30)}px "Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif`;cx.fillText(NAMES[n.midi%12],x+w/2,y-Math.min(h/2,u/2))}
       cx.globalAlpha=1;
     });
@@ -434,7 +467,7 @@ const draw=dt=>{
   sparks.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=420*dt;cx.globalAlpha=p.l;cx.fillStyle=p.c;cx.beginPath();cx.arc(p.x,p.y,5*p.l+1,0,7);cx.fill()});cx.globalAlpha=1;
 };
 let last=0;
-const loop=t=>{const dt=Math.min((t-last)/1000,.1);last=t;step(dt);draw(dt);requestAnimationFrame(loop)};
+const loop=t=>{const dt=Math.min((t-last)/1000,.1);last=t;requestAnimationFrame(loop);step(dt);draw(dt)};
 
 /* 画面の鍵盤 */
 const held={};
@@ -470,7 +503,7 @@ $('speed').addEventListener('click',paintTempo);
 const labels=()=>{$('kb').classList.toggle('nolabel',!S.label);$('bMute').textContent=S.label?'ドレミを けす':'ドレミを だす'};labels();
 let dense=1;
 const pick=i=>{
-  S.song=i;SONG=SONGS[i];LEN=SONG.end;const has=h=>SONG.notes.some(n=>n.hand===h),b=v=>$('hands').querySelector(`[data-v=${v}]`);
+  S.song=i;SONG=SONGS[i];S.title=SONG.title;LEN=SONG.end;const has=h=>SONG.notes.some(n=>n.hand===h),b=v=>$('hands').querySelector(`[data-v=${v}]`);
   b('R').disabled=!has('R');b('L').disabled=!has('L');b('B').disabled=!(has('R')&&has('L'));if(b(S.hand).disabled)S.hand=has('R')?'R':'L';
   dense=SONG.notes.some(n=>n.dur<.45)?1.7:SONG.notes.some(n=>n.dur<.9)?1.35:1;
   $('songT').textContent=SONG.title;$('songT').className=SONG.title.length>10?'long':'';save();paintHands();paintTempo();build()};
@@ -493,7 +526,7 @@ $('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)r
   catch(x){$('addMsg').textContent='読み込めませんでした。楽譜データ(MusicXML、MIDI)か、曲の読み込み画面で保存したファイルを選んでください。'}};
 $('paste').addEventListener('input',e=>{const t=e.target.value.trim();if(!t)return;try{add(JSON.parse(t));e.target.value=''}catch(x){$('addMsg').textContent='貼り付けた内容を読めませんでした。曲の読み込み画面で、もう一度コピーしてください。'}});
 const home=()=>{G=null;$('hud').hidden=true;$('count').hidden=true;clearNext();scoreOn();show('start')};
-const rest=()=>{if(G&&G.run&&!G.over){G.run=false;show('pause')}};
+const rest=()=>{if(G&&G.run&&!G.over){Object.values(holding).forEach(h=>h.notes.forEach(n=>{n.held=0;n.len='ok'}));holding={};G.run=false;show('pause')}};
 const album=()=>{$('album').innerHTML=PICS.map((p,i)=>{const on=S.got.includes(i);return `<figure><svg class="pic" viewBox="0 0 100 100">${on?picSVG(p,true):'<text x="50" y="62" text-anchor="middle" font-size="36" font-weight="900" fill="#6fa9ab">?</text>'}</svg>${on?p[0]:'まだ ひみつ'}</figure>`}).join('');back=$('end').hidden?'start':'end';show('book')};
 let back='start';
 $('bGo').onclick=()=>begin(false);$('bAgain').onclick=()=>begin(false);$('bRestart').onclick=()=>begin(G&&G.demo);
@@ -502,7 +535,7 @@ $('bResume').onclick=()=>{audio();G.run=true;show(null)};$('bQuit').onclick=home
 $('bAlbum').onclick=album;$('bEndAlbum').onclick=album;$('bHelp').onclick=()=>{back='start';show('help')};
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>show(back));
 $('bMute').onclick=()=>{S.label=!S.label;save();labels();page=-1};
-$('bMidi').onclick=connect;$('cScore').checked=S.score;$('cScore').onchange=e=>{S.score=e.target.checked;save()};$('cSound').checked=S.sound;$('cSound').onchange=e=>{S.sound=e.target.checked;save()};
+$('bMidi').onclick=connect;$('cLen').checked=S.len;$('cLen').onchange=e=>{S.len=e.target.checked;save()};$('cScore').checked=S.score;$('cScore').onchange=e=>{S.score=e.target.checked;save()};$('cSound').checked=S.sound;$('cSound').onchange=e=>{S.sound=e.target.checked;save()};
 document.addEventListener('visibilitychange',()=>document.hidden&&rest());
 let sw=innerWidth;const ro=new ResizeObserver(()=>{size();marked='';if(G&&Math.abs(sw-innerWidth)>1){sw=innerWidth;scoreOn()}});ro.observe($('stage'));
 pick(S.song);size();requestAnimationFrame(loop);
