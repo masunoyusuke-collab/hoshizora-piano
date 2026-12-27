@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>ほしぞらピアノ</title>
-<meta name="claude:search" content="子供向けのピアノ練習ゲーム。「きらきらぼし」や、楽譜データから追加した曲の音符が夜空から鍵盤に落ちてきて、画面の鍵盤かMIDI接続の電子ピアノで弾く。正しく弾くと星座の絵がつながり、最後まで弾くと「ほしずかん」に集まる。上に2小節ずつの楽譜も出る。片手練習、ゆっくり、正しい音を待つ機能つき。falling notes piano practice game for kids, similar to Synthesia or Simply Piano.">
+<meta name="claude:search" content="子供向けのピアノ練習ゲーム。「きらきらぼし」など11曲と、楽譜データから追加した曲の音符が夜空から鍵盤に落ちてきて、画面の鍵盤かMIDI接続の電子ピアノで弾く。正しく弾くと星座の絵がつながり、最後まで弾くと「ほしずかん」に集まる。上に2小節ずつの楽譜も出る。片手練習、ゆっくり、正しい音を待つ機能つき。falling notes piano practice game for kids, similar to Synthesia or Simply Piano.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
@@ -47,7 +47,7 @@ h2{font-size:clamp(26px,4vw,38px)}
 #hands [data-v=L][aria-pressed=true]{background:var(--left);color:var(--dark)}
 .head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}.head h1{flex:1 1 260px;overflow-wrap:anywhere}.head h1.long{font-size:clamp(22px,3.4vw,32px)}
 .head button,#list button{background:none;box-shadow:inset 0 0 0 3px var(--dark);border-radius:18px;padding:0 16px}
-#list div{display:flex;gap:10px;margin-top:10px}#list .song{flex:1;text-align:left;font-size:20px;min-height:60px;overflow-wrap:anywhere}#list .song[aria-pressed=true]{background:var(--dark);color:var(--ink)}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr));gap:10px;margin-top:14px}#list div{display:flex;gap:10px}#list small{display:block;font-size:14px;line-height:1.2;padding-bottom:4px}#list .song{flex:1;text-align:left;font-size:20px;min-height:60px;overflow-wrap:anywhere}#list .song[aria-pressed=true]{background:var(--dark);color:var(--ink)}
 #songs h3{margin:22px 0 0;font-size:18px}#songs p{margin:6px 0;font-size:16px}
 textarea{width:100%;margin-top:12px;font:inherit;font-size:16px;border:3px solid var(--dark);border-radius:14px;padding:10px;background:#fff;color:var(--dark);-webkit-user-select:text;user-select:text}
 .row button:disabled{opacity:.35}
@@ -163,6 +163,28 @@ const A=[[60,1],[60,1],[67,1],[67,1],[69,1],[69,1],[67,2],[65,1],[65,1],[64,1],[
 const M=[[67,1],[67,1],[65,1],[65,1],[64,1],[64,1],[62,2]];
 const LA=[[48,4],[53,2],[48,2],[53,2],[48,2],[55,2],[48,2]], LM=[[48,2],[53,2],[48,2],[55,2]];
 const TWINKLE={title:'きらきらぼし',bpm:96,beatsPerBar:4,notes:[...seq('R',[...A,...M,...M,...A]),...seq('L',[...LA,...LM,...LM,...LA])].sort((a,b)=>a.beat-b.beat)};
+/* 最初から入っている曲。すべて著作権の切れたメロディーで、左手はこのアプリ用に付けたもの。
+   1小節ごとに | で区切る。音:長さ(拍、省くと1)。, は1オクターブ下、' は上、- は休み。左手は1小節を等分する */
+const PITCH={ド:60,レ:62,ミ:64,ファ:65,ソ:67,ラ:69,シ:71};
+const tune=(title,level,bpm,bpb,R,L)=>{
+  const notes=[],put=(txt,hand,base)=>txt.split('|').forEach((bar,i)=>{let b=i*bpb;const t=bar.trim().split(/\s+/);t.forEach(q=>{
+    const m=q.match(/^(-|ファ|[ドレミソラシ])([,']?)(?::([\d.]+))?$/);if(!m)throw new Error(title+' '+q);
+    const dur=hand==='L'?bpb/t.length:+(m[3]||1);if(m[1]!=='-')notes.push({beat:b,dur,midi:PITCH[m[1]]+base+(m[2]===','?-12:m[2]?12:0),hand});b+=dur});
+    if(Math.abs(b-(i+1)*bpb)>1e-6)throw new Error(title+' '+(i+1)+'小節目の長さ')});
+  put(R,'R',0);put(L,'L',-12);return {title,level,bpm,beatsPerBar:bpb,notes:notes.sort((a,b)=>a.beat-b.beat),end:R.split('|').length*bpb};
+};
+const TUNES=[
+ tune('メリーさんの ひつじ',1,100,4,'ミ:1.5 レ:.5 ド レ|ミ ミ ミ:2|レ レ レ:2|ミ ソ ソ:2|ミ:1.5 レ:.5 ド レ|ミ ミ ミ:2|レ レ ミ:1.5 レ:.5|ド:4','ド|ド|ソ|ド|ド|ド|ソ|ド'),
+ tune('ちょうちょう',1,108,4,'ソ ミ ミ:2|ファ レ レ:2|ド レ ミ ファ|ソ ソ ソ:2|ソ ミ ミ ミ|ファ レ レ レ|ド ミ ソ ソ|ミ ミ ミ:2|レ レ レ レ|レ ミ ファ:2|ミ ミ ミ ミ|ミ ファ ソ:2|ソ ミ ミ ミ|ファ レ レ:2|ド ミ ソ ソ|ミ ミ ミ:2','ド|ソ|ド|ド|ド|ソ|ド|ド|ソ|ソ|ド|ド|ド|ソ|ド|ド'),
+ tune('かえるの うた',1,108,4,'ド レ ミ ファ|ミ レ ド -|ミ ファ ソ ラ|ソ ファ ミ -|ド - ド -|ド - ド -|ド:.5 ド:.5 レ:.5 レ:.5 ミ:.5 ミ:.5 ファ:.5 ファ:.5|ミ レ ド -','ド|ド|ド|ド|ド|ド|ド|ソ ド'),
+ tune('ぶんぶんぶん',1,92,2,'ソ ファ|ミ:2|レ:.5 ミ:.5 ファ:.5 レ:.5|ド:2|ミ:.5 ファ:.5 ソ:.5 ミ:.5|レ:.5 ミ:.5 ファ:.5 レ:.5|ミ:.5 ファ:.5 ソ:.5 ミ:.5|レ:.5 ミ:.5 ファ:.5 レ:.5|ソ ファ|ミ:2|レ:.5 ミ:.5 ファ:.5 レ:.5|ド:2','ド|ド|ソ|ド|ド|ソ|ド|ソ|ド|ド|ソ|ド'),
+ tune('ロンドンばし',2,104,4,'ソ:1.5 ラ:.5 ソ ファ|ミ ファ ソ:2|レ ミ ファ:2|ミ ファ ソ:2|ソ:1.5 ラ:.5 ソ ファ|ミ ファ ソ:2|レ:2 ソ:2|ミ ド:3','ド|ド|ソ|ド|ド|ド|ソ|ド'),
+ tune('かねが なる',2,104,4,'ド レ ミ ド|ド レ ミ ド|ミ ファ ソ:2|ミ ファ ソ:2|ソ:.5 ラ:.5 ソ:.5 ファ:.5 ミ ド|ソ:.5 ラ:.5 ソ:.5 ファ:.5 ミ ド|ド ソ, ド:2|ド ソ, ド:2','ド|ド|ド|ド|ド|ド|ド|ド'),
+ tune('よろこびの うた',2,108,4,'ミ ミ ファ ソ|ソ ファ ミ レ|ド ド レ ミ|ミ:1.5 レ:.5 レ:2|ミ ミ ファ ソ|ソ ファ ミ レ|ド ド レ ミ|レ:1.5 ド:.5 ド:2|レ レ ミ ド|レ ミ:.5 ファ:.5 ミ ド|レ ミ:.5 ファ:.5 ミ レ|ド レ ソ,:2|ミ ミ ファ ソ|ソ ファ ミ レ|ド ド レ ミ|レ:1.5 ド:.5 ド:2','ド|ソ|ド|ソ|ド|ソ|ド|ソ ド|ソ|ソ|ソ|ド ソ|ド|ソ|ド|ソ ド'),
+ tune('ジングルベル',2,120,4,"ミ ミ ミ:2|ミ ミ ミ:2|ミ ソ ド:1.5 レ:.5|ミ:4|ファ ファ ファ:1.5 ファ:.5|ファ ミ ミ ミ:.5 ミ:.5|ミ レ レ ミ|レ:2 ソ:2|ミ ミ ミ:2|ミ ミ ミ:2|ミ ソ ド:1.5 レ:.5|ミ:4|ファ ファ ファ:1.5 ファ:.5|ファ ミ ミ ミ:.5 ミ:.5|ソ ソ ファ レ|ド:4",'ド|ド|ド|ド|ファ|ド|ソ|ソ|ド|ド|ド|ド|ファ|ド|ソ|ド'),
+ tune('さくら さくら',3,84,4,"ラ ラ シ:2|ラ ラ シ:2|ラ シ ド' シ|ラ シ:.5 ラ:.5 ファ:2|ミ ド ミ ファ|ミ ミ:.5 ド:.5 シ,:2|ラ シ ド' シ|ラ シ:.5 ラ:.5 ファ:2|ミ ド ミ ファ|ミ ミ:.5 ド:.5 シ,:2|ラ ラ シ:2|ラ ラ シ:2|ミ ファ シ:.5 ラ:.5 ファ|ミ:4",'ラ|ラ|ラ|ファ|ド|ミ|ラ|ファ|ド|ミ|ラ|ラ|ファ|ミ'),
+ tune('きよしこの よる',3,96,3,"ソ:1.5 ラ:.5 ソ|ミ:3|ソ:1.5 ラ:.5 ソ|ミ:3|レ':2 レ'|シ:3|ド':2 ド'|ソ:3|ラ:2 ラ|ド':1.5 シ:.5 ラ|ソ:1.5 ラ:.5 ソ|ミ:3|ラ:2 ラ|ド':1.5 シ:.5 ラ|ソ:1.5 ラ:.5 ソ|ミ:3|レ':2 レ'|ファ':1.5 レ':.5 シ|ド':3|ミ':3|ド' ソ ミ|ソ:1.5 ファ:.5 レ|ド:3|ド:3",'ド|ド|ド|ド|ソ|ソ|ド|ド|ファ|ファ|ド|ド|ファ|ファ|ド|ド|ソ|ソ|ド|ド|ド|ソ|ド|ド')
+];
 /* 曲データを確かめて整える。だめなら null */
 const clean=o=>{
   if(!o||!Array.isArray(o.notes))return null;
@@ -174,9 +196,10 @@ const clean=o=>{
   if(bars[0]!==0){bars=[];for(let b=0;b<end;b+=bpb)bars.push(b)}
   let tempos=Array.isArray(o.tempos)?o.tempos.map(t=>({beat:+t.beat,bpm:+t.bpm})).filter(t=>t.beat>=0&&t.bpm>=15&&t.bpm<=400).sort((a,b)=>a.beat-b.beat):[];
   if(!tempos.length||tempos[0].beat>0)tempos.unshift({beat:0,bpm:Math.min(400,Math.max(15,num(o.bpm,96)))});
-  return {title:String(o.title||'なまえのない きょく').slice(0,60),beatsPerBar:bpb,notes,bars,tempos,end,key:Math.max(-7,Math.min(7,Math.round(+o.key||0)))};
+  return {level:o.level,title:String(o.title||'なまえのない きょく').slice(0,60),beatsPerBar:bpb,notes,bars,tempos,end,key:Math.max(-7,Math.min(7,Math.round(+o.key||0)))};
 };
-let SONGS=[clean(TWINKLE)],SONG=SONGS[0],LEN=SONG.end;
+TWINKLE.level=1;
+let SONGS=[TWINKLE,...TUNES].map(clean);const BUILT=SONGS.length;let SONG=SONGS[0],LEN=SONG.end;
 
 /* 星座の絵: 点をつなぐ順 */
 const PICS=[
@@ -197,7 +220,7 @@ let S={hand:'R',rate:.6,song:0,wait:1,label:true,score:true,sound:false,got:[]};
 try{S={...S,...JSON.parse(localStorage.getItem('hoshi-piano')||'{}')}}catch(e){}
 if(!Array.isArray(S.got))S.got=[];if(![.6,.8,1].includes(S.rate))S.rate=.6;delete S.bpm;
 try{SONGS.push(...JSON.parse(localStorage.getItem('hoshi-piano-songs')||'[]').map(clean).filter(Boolean))}catch(e){}
-if(!SONGS[S.song])S.song=0;SONG=SONGS[S.song];LEN=SONG.end;
+if(S.v!==2){if(S.song>0)S.song+=BUILT-1;S.v=2}if(!SONGS[S.song])S.song=0;SONG=SONGS[S.song];LEN=SONG.end;
 const save=()=>{try{localStorage.setItem('hoshi-piano',JSON.stringify(S))}catch(e){}};
 
 /* 音 */
@@ -437,14 +460,15 @@ const pick=i=>{
   b('R').disabled=!has('R');b('L').disabled=!has('L');b('B').disabled=!(has('R')&&has('L'));if(b(S.hand).disabled)S.hand=has('R')?'R':'L';
   dense=SONG.notes.some(n=>n.dur<.45)?1.7:SONG.notes.some(n=>n.dur<.9)?1.35:1;
   $('songT').textContent=SONG.title;$('songT').className=SONG.title.length>10?'long':'';save();paintHands();build()};
-const saveSongs=()=>{try{localStorage.setItem('hoshi-piano-songs',JSON.stringify(SONGS.slice(1)));return true}catch(e){return false}};
+const saveSongs=()=>{try{localStorage.setItem('hoshi-piano-songs',JSON.stringify(SONGS.slice(BUILT)));return true}catch(e){return false}};
 let sure=-1;
 const listSongs=()=>{
   $('list').textContent='';SONGS.forEach((g,i)=>{const d=document.createElement('div'),a=document.createElement('button');a.className='song';a.textContent=g.title;a.setAttribute('aria-pressed',i===S.song);a.onclick=()=>{pick(i);show('start')};d.append(a);
-    if(i){const x=document.createElement('button');x.textContent=sure===i?'ほんとうに けす':'けす';x.onclick=()=>{if(sure!==i){sure=i;listSongs();return}sure=-1;SONGS.splice(i,1);saveSongs();pick(S.song===i?0:S.song>i?S.song-1:S.song);listSongs()};d.append(x)}
+    if(g.level){const e=document.createElement('small');e.textContent=['','やさしい','ふつう','ちょっと むずかしい'][g.level];a.append(e)}
+    if(i>=BUILT){const x=document.createElement('button');x.textContent=sure===i?'ほんとうに けす':'けす';x.onclick=()=>{if(sure!==i){sure=i;listSongs();return}sure=-1;SONGS.splice(i,1);saveSongs();pick(S.song===i?0:S.song>i?S.song-1:S.song);listSongs()};d.append(x)}
     $('list').append(d)})};
 const add=(o,name)=>{const g=clean(o);if(!g)throw new Error('曲のデータが見つかりませんでした。');if((!o.title||!String(o.title).trim())&&name)g.title=name.replace(/\.[^.]+$/,'').slice(0,60);
-  const old=SONGS.findIndex((q,i)=>i&&q.title===g.title);if(old>0)SONGS[old]=g;else SONGS.push(g);const ok=saveSongs();pick(old>0?old:SONGS.length-1);listSongs();
+  const old=SONGS.findIndex((q,i)=>i>=BUILT&&q.title===g.title);if(old>0)SONGS[old]=g;else SONGS.push(g);const ok=saveSongs();pick(old>0?old:SONGS.length-1);listSongs();
   $('addMsg').textContent=`「${g.title}」を入れました。`+(ok?'':'ただし、この端末に保存できないため、閉じると消えます。')};
 $('bSongs').onclick=()=>{sure=-1;$('addMsg').textContent='';listSongs();show('songs')};$('bSongsClose').onclick=()=>show('start');
 $('bFile').onclick=()=>$('file').click();
