@@ -531,8 +531,9 @@ $('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)r
     else{const raw=await Kyoku.readScore(buf);add(Kyoku.build(raw,Kyoku.guessHands(raw),f.name),f.name)}}
   catch(x){$('addMsg').textContent='読み込めませんでした。楽譜データ(MusicXML、MIDI)か、曲の読み込み画面で保存したファイルを選んでください。'}};
 // 曲入りのリンク: #kyoku= の後ろに、縮めた曲データが入る。# から後ろはサーバーへ送られない
-const fromLink=async t=>{const m=/#kyoku=([\w-]+)/.exec(t);if(!m)return null;
-  const b=Uint8Array.from(atob(m[1].replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+const fromLink=async t=>{const m=/#kyoku=([\w.-]+)/.exec(t);if(!m)return null;
+  // x. で始まるものは、写し間違えにくいように16進数を点で区切った形。それ以外はbase64url
+  const b=m[1].startsWith('x.')?Uint8Array.from(m[1].slice(2).replace(/\./g,'').match(/../g),h=>parseInt(h,16)):Uint8Array.from(atob(m[1].replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
   const o=JSON.parse(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate'))).text());
   // n は列ごと: 前の音からの間、長さ、高さ、左手なら1(省略時は右手)。間と長さは1拍を q とする
   if(o.n){let t=0;o.notes=o.n[0].map((g,i)=>({beat:(t+=g)/o.q,dur:o.n[1][i]/o.q,midi:o.n[2][i],hand:o.n[3]&&o.n[3][i]?'L':'R'}));delete o.n;delete o.q}
