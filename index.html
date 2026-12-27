@@ -53,6 +53,7 @@ textarea{width:100%;margin-top:12px;font:inherit;font-size:16px;border:3px solid
 .tempo{display:grid;grid-template-columns:72px 1fr 72px;gap:10px;align-items:center;margin-top:10px}.tempo button{background:#e3ead9;border-radius:18px;font-size:28px;font-weight:900;min-height:52px}.tempo output{text-align:center;font-weight:700;font-size:18px}
 .row button:disabled{opacity:.35}
 .go{display:block;width:100%;background:#c4402a;color:#fff;border-radius:24px;font-size:clamp(24px,4vw,34px);font-weight:900;min-height:76px;margin-top:18px}
+#got{margin:12px 0 0;text-align:center;font-weight:900}
 a.go{display:flex;align-items:center;justify-content:center;text-decoration:none;background:#0f2f38}
 .sub{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
 .sub button{flex:1 1 150px;background:none;box-shadow:inset 0 0 0 3px var(--dark);border-radius:18px;padding:0 12px}
@@ -94,6 +95,7 @@ input[type=checkbox]{width:28px;height:28px;accent-color:#c4402a;flex:none}
   <div class="sheet" id="start"><div>
     <div class="head"><h1 id="songT"></h1><button id="bSongs">きょくを えらぶ</button></div>
     <a class="go" id="toApp" hidden>でんしピアノの アプリで ひらく</a>
+    <p id="got" role="status" hidden></p>
     <div class="row" id="hands"><button data-v="R">みぎて</button><button data-v="L">ひだりて</button><button data-v="B">りょうて</button></div>
     <div class="row" id="speed"><button data-v="0.7">ゆっくり</button><button data-v="1">ふつう</button><button data-v="1.3">はやい</button></div>
     <div class="tempo"><button data-t="-1" aria-label="おそくする">－</button><output></output><button data-t="1" aria-label="はやくする">＋</button></div>
@@ -520,7 +522,7 @@ const listSongs=()=>{
 const add=(o,name)=>{const g=clean(o);if(!g)throw new Error('曲のデータが見つかりませんでした。');if((!o.title||!String(o.title).trim())&&name)g.title=name.replace(/\.[^.]+$/,'').slice(0,60);
   const old=SONGS.findIndex((q,i)=>i>=BUILT&&q.title===g.title);if(old>0)SONGS[old]=g;else SONGS.push(g);const ok=saveSongs();pick(old>0?old:SONGS.length-1);listSongs();
   $('addMsg').textContent=`「${g.title}」を入れました。`+(ok?'':'ただし、この端末に保存できないため、閉じると消えます。')};
-$('bSongs').onclick=()=>{sure=-1;$('addMsg').textContent='';listSongs();show('songs')};$('bSongsClose').onclick=()=>show('start');
+$('bSongs').onclick=()=>{sure=-1;$('got').hidden=true;$('addMsg').textContent='';listSongs();show('songs')};$('bSongsClose').onclick=()=>show('start');
 // 写真の読み取り画面は公開ページにだけある
 $('bPhoto').hidden=/claude/.test(location.hostname);
 $('bPhoto').onclick=()=>{location.href='yomikomi/'};
@@ -536,14 +538,18 @@ const fromLink=async t=>{const m=/#kyoku=([\w.-]+)/.exec(t);if(!m)return null;
   const b=m[1].startsWith('x.')?Uint8Array.from(m[1].slice(2).replace(/\./g,'').match(/../g),h=>parseInt(h,16)):Uint8Array.from(atob(m[1].replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
   const o=JSON.parse(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate'))).text());
   // n は列ごと: 前の音からの間、長さ、高さ、左手なら1(省略時は右手)。間と長さは1拍を q とする
-  if(o.n){let t=0;o.notes=o.n[0].map((g,i)=>({beat:(t+=g)/o.q,dur:o.n[1][i]/o.q,midi:o.n[2][i],hand:o.n[3]&&o.n[3][i]?'L':'R'}));delete o.n;delete o.q}
-  return o};
+  const open=o=>{if(o.n){let t=0;o.notes=o.n[0].map((g,i)=>({beat:(t+=g)/o.q,dur:o.n[1][i]/o.q,midi:o.n[2][i],hand:o.n[3]&&o.n[3][i]?'L':'R'}));delete o.n;delete o.q}return o};
+  // songs があれば、何曲かをまとめたリンク
+  return Array.isArray(o.songs)?o.songs.map(open):[open(o)]};
+const addAll=a=>{if(!a.length||!a.every(clean))throw new Error('曲のデータが見つかりませんでした。');a.forEach(o=>add(o));
+  if(a.length>1){const t=clean(a[0]).title;pick(SONGS.findIndex((g,i)=>i>=BUILT&&g.title===t));listSongs();$('addMsg').textContent=`${a.length}曲を入れました。`}};
 const openLink=async()=>{if(!location.hash.startsWith('#kyoku='))return;const t=location.hash;history.replaceState(null,'',location.pathname+location.search);
-  try{const o=await fromLink(t);home();add(o);
+  try{const a=await fromLink(t);home();addAll(a);
+    $('got').textContent=a.length>1?`${a.length}きょく いれました。「きょくを えらぶ」に あります`:'';$('got').hidden=a.length<2;
     // Safariでは電子ピアノにつなげないので、同じ曲を接続用アプリ(MIDIWeb Browser)で開くボタンを出す
     $('toApp').href='midiweb://open-url?url='+encodeURIComponent(location.href.split('#')[0]+t);$('toApp').hidden=!!navigator.requestMIDIAccess}catch(x){home();listSongs();$('addMsg').textContent='リンクの曲を読めませんでした。リンクが途中で切れていないか、確かめてください。';show('songs');$('addMsg').scrollIntoView({block:'center'})}};
 addEventListener('hashchange',openLink);
-$('paste').addEventListener('input',async e=>{const t=e.target.value.trim();if(!t)return;try{add(await fromLink(t)||JSON.parse(t));e.target.value=''}catch(x){$('addMsg').textContent='貼り付けた内容を読めませんでした。曲の読み込み画面で、もう一度コピーしてください。'}});
+$('paste').addEventListener('input',async e=>{const t=e.target.value.trim();if(!t)return;try{addAll(await fromLink(t)||[JSON.parse(t)]);e.target.value=''}catch(x){$('addMsg').textContent='貼り付けた内容を読めませんでした。曲の読み込み画面で、もう一度コピーしてください。'}});
 const home=()=>{G=null;$('hud').hidden=true;$('count').hidden=true;clearNext();scoreOn();show('start')};
 const rest=()=>{if(G&&G.run&&!G.over){Object.values(holding).forEach(h=>h.notes.forEach(n=>{n.held=0;n.len='ok'}));holding={};G.run=false;show('pause')}};
 const album=()=>{$('album').innerHTML=PICS.map((p,i)=>{const on=S.got.includes(i);return `<figure><svg class="pic" viewBox="0 0 100 100">${on?picSVG(p,true):'<text x="50" y="62" text-anchor="middle" font-size="36" font-weight="900" fill="#6fa9ab">?</text>'}</svg>${on?p[0]:'まだ ひみつ'}</figure>`}).join('');back=$('end').hidden?'start':'end';show('book')};
