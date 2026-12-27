@@ -533,21 +533,43 @@ $('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)r
     else{const raw=await Kyoku.readScore(buf);add(Kyoku.build(raw,Kyoku.guessHands(raw),f.name),f.name)}}
   catch(x){$('addMsg').textContent='読み込めませんでした。楽譜データ(MusicXML、MIDI)か、曲の読み込み画面で保存したファイルを選んでください。'}};
 // 曲入りのリンク: #kyoku= の後ろに、縮めた曲データが入る。# から後ろはサーバーへ送られない
-const fromLink=async t=>{const m=/#kyoku=([\w.-]+)/.exec(t);if(!m)return null;
-  // x. で始まるものは、写し間違えにくいように16進数を点で区切った形。それ以外はbase64url
-  const b=m[1].startsWith('x.')?Uint8Array.from(m[1].slice(2).replace(/\./g,'').match(/../g),h=>parseInt(h,16)):Uint8Array.from(atob(m[1].replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
-  const o=JSON.parse(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate'))).text());
+const unpack=async b=>{const o=JSON.parse(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate'))).text());
   // n は列ごと: 前の音からの間、長さ、高さ、左手なら1(省略時は右手)。間と長さは1拍を q とする
   const open=o=>{if(o.n){let t=0;o.notes=o.n[0].map((g,i)=>({beat:(t+=g)/o.q,dur:o.n[1][i]/o.q,midi:o.n[2][i],hand:o.n[3]&&o.n[3][i]?'L':'R'}));delete o.n;delete o.q}return o};
-  // songs があれば、何曲かをまとめたリンク
+  // songs があれば、何曲かをまとめたもの
   return Array.isArray(o.songs)?o.songs.map(open):[open(o)]};
+const hex=t=>Uint8Array.from(t.replace(/\./g,'').match(/../g)||[],h=>parseInt(h,16));
+const fromLink=async t=>{const m=/#kyoku=([\w.-]+)/.exec(t);if(!m)return null;
+  // x. で始まるものは、写し間違えにくいように16進数を点で区切った形。それ以外はbase64url
+  const b=m[1].startsWith('x.')?hex(m[1].slice(2)):Uint8Array.from(atob(m[1].replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+  return unpack(b)};
 const addAll=a=>{if(!a.length||!a.every(clean))throw new Error('曲のデータが見つかりませんでした。');a.forEach(o=>add(o));
   if(a.length>1){const t=clean(a[0]).title;pick(SONGS.findIndex((g,i)=>i>=BUILT&&g.title===t));listSongs();$('addMsg').textContent=`${a.length}曲を入れました。`}};
-const openLink=async()=>{if(!location.hash.startsWith('#kyoku='))return;const t=location.hash;history.replaceState(null,'',location.pathname+location.search);
+// うちの曲の自動追加: uta.bin は鍵(AES-GCM)をかけた曲の束。鍵は最初に開いたリンクから受け取り、この端末にだけ残す
+let boxBusy=false;
+const syncBox=async()=>{let key,seen;try{key=localStorage.getItem('hoshi-piano-key');seen=JSON.parse(localStorage.getItem('hoshi-piano-box')||'{}')}catch(e){return null}
+  if(!key||boxBusy)return null;boxBusy=true;
+  try{const res=await fetch('uta.bin',{cache:'no-cache'});if(!res.ok)return null;const d=new Uint8Array(await res.arrayBuffer());
+    const k=await crypto.subtle.importKey('raw',hex(key),'AES-GCM',false,['decrypt']);
+    const songs=await unpack(await crypto.subtle.decrypt({name:'AES-GCM',iv:d.slice(0,12)},k,d.slice(12)));
+    if(G)return null; // 弾いている間は一覧を動かさない。次に開いた時に入る
+    let n=0;for(const o of songs){const g=clean(o);if(!g)continue;
+      const mark=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(g))))].slice(0,8).join('.');
+      if(seen[g.title]===mark)continue; // 入れたことがある曲は、消した後に戻さない
+      const i=SONGS.findIndex((q,i)=>i>=BUILT&&q.title===g.title);if(i>0){SONGS[i]=g;if(S.song===i)pick(i)}else{SONGS.push(g);n++}
+      seen[g.title]=mark}
+    if(saveSongs())localStorage.setItem('hoshi-piano-box',JSON.stringify(seen));
+    if(n){$('got').textContent=`あたらしい きょくが ${n}つ ふえました`;$('got').hidden=false}listSongs();return n}
+  catch(e){return null}finally{boxBusy=false}};
+const toApp=t=>{$('toApp').href='midiweb://open-url?url='+encodeURIComponent(location.href.split('#')[0]+t);$('toApp').hidden=!!navigator.requestMIDIAccess};
+const openKey=async()=>{const t=location.hash;history.replaceState(null,'',location.pathname+location.search);home();
+  try{localStorage.setItem('hoshi-piano-key',t.slice(6))}catch(e){}
+  toApp(t);if(await syncBox()===null){$('got').textContent='うちの曲を読めませんでした。インターネットにつながっているか、リンクが正しいかを確かめてください。';$('got').hidden=false}};
+const openLink=async()=>{if(location.hash.startsWith('#kagi='))return openKey();if(!location.hash.startsWith('#kyoku='))return;const t=location.hash;history.replaceState(null,'',location.pathname+location.search);
   try{const a=await fromLink(t);home();addAll(a);
     $('got').textContent=a.length>1?`${a.length}きょく いれました。「きょくを えらぶ」に あります`:'';$('got').hidden=a.length<2;
     // Safariでは電子ピアノにつなげないので、同じ曲を接続用アプリ(MIDIWeb Browser)で開くボタンを出す
-    $('toApp').href='midiweb://open-url?url='+encodeURIComponent(location.href.split('#')[0]+t);$('toApp').hidden=!!navigator.requestMIDIAccess}catch(x){home();listSongs();$('addMsg').textContent='リンクの曲を読めませんでした。リンクが途中で切れていないか、確かめてください。';show('songs');$('addMsg').scrollIntoView({block:'center'})}};
+    toApp(t)}catch(x){home();listSongs();$('addMsg').textContent='リンクの曲を読めませんでした。リンクが途中で切れていないか、確かめてください。';show('songs');$('addMsg').scrollIntoView({block:'center'})}};
 addEventListener('hashchange',openLink);
 $('paste').addEventListener('input',async e=>{const t=e.target.value.trim();if(!t)return;try{addAll(await fromLink(t)||[JSON.parse(t)]);e.target.value=''}catch(x){$('addMsg').textContent='貼り付けた内容を読めませんでした。曲の読み込み画面で、もう一度コピーしてください。'}});
 const home=()=>{G=null;$('hud').hidden=true;$('count').hidden=true;clearNext();scoreOn();show('start')};
@@ -561,9 +583,9 @@ $('bAlbum').onclick=album;$('bEndAlbum').onclick=album;$('bHelp').onclick=()=>{b
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>show(back));
 $('bMute').onclick=()=>{S.label=!S.label;save();labels();page=-1};
 $('bMidi').onclick=connect;$('cLen').checked=S.len;$('cLen').onchange=e=>{S.len=e.target.checked;save()};$('cScore').checked=S.score;$('cScore').onchange=e=>{S.score=e.target.checked;save()};$('cSound').checked=S.sound;$('cSound').onchange=e=>{S.sound=e.target.checked;save()};
-document.addEventListener('visibilitychange',()=>document.hidden&&rest());
+document.addEventListener('visibilitychange',()=>{if(document.hidden)rest();else syncBox()});
 let sw=innerWidth;const ro=new ResizeObserver(()=>{size();marked='';if(G&&Math.abs(sw-innerWidth)>1){sw=innerWidth;scoreOn()}});ro.observe($('stage'));
-pick(S.song);size();requestAnimationFrame(loop);openLink();
+pick(S.song);size();requestAnimationFrame(loop);openLink();if(!location.hash)syncBox();
 }
 </script>
 </body>
