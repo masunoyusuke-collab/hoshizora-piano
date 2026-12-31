@@ -179,7 +179,7 @@ input[type=checkbox]{width:28px;height:28px;accent-color:#c4402a;flex:none}
       <li>はやさは、始める前と「おやすみ」の画面で、30%から160%まで変えられます。100%がその曲の目安です。</li>
       <li>片手のときは、もう片方の手の音が自動で鳴ります。</li>
       <li>メトロノームは、始める前の画面か、練習中の画面の上のボタンで切り替えます。「まっててくれる」では、待っている間は止まります。</li>
-      <li>電子ピアノをつないでいるときは、お手本が電子ピアノから鳴ります。</li>
+      <li>電子ピアノをつないでいるときは、お手本と、片手のときのもう片方の手の音が、電子ピアノから鳴ります。</li>
       <li>押している長さは、星の数には入りません。小さなお子さんには、上の設定で消すこともできます。</li>
       <li>最後まで弾くと、必ず星が1つ以上と星座がもらえます。集めた星座は、このiPadの中にだけ残ります。</li>
       <li>音が出ないときは、iPadの音量と消音を確かめてください。</li>
@@ -452,8 +452,8 @@ const step=dt=>{
   // 拍は小節のはじめから数える。待っている間は曲と一緒に止まる
   if(p>=0&&p<LEN&&!G.over){let s=0;for(const b of SONG.bars){if(b>p+1e-6)break;s=b}const q=s+Math.floor(p-s+1e-6);if(q!==G.beat){G.beat=q;if(S.metro)tick(q===s)}}
   G.notes.forEach(n=>{if(!n.mine&&!n.done&&p>n.beat){n.done=1;const sec=Math.max(.12,n.dur/G.bps*.94);
-    // お手本は、つないでいれば電子ピアノから鳴らす。片手のときの反対の手は画面から鳴らす
-    if(!(G.demo&&outNote(n.midi,n.hand==='L'?64:80,sec)))tone(n.midi,G.demo?.5:.55,sec);if(G.demo)flash(n.midi,'ok-'+n.hand,n.dur/G.bps*800)}});
+    // お手本と、片手のときの反対の手は、つないでいれば電子ピアノから鳴らす
+    if(!outNote(n.midi,G.demo&&n.hand==='L'?64:80,sec))tone(n.midi,G.demo?.5:.55,sec);if(G.demo)flash(n.midi,'ok-'+n.hand,n.dur/G.bps*800)}});
   let nx=[];if(!G.demo){const b=nextBeat();if(b-p<1.2)nx=G.mine.filter(n=>n.beat===b&&!n.hit)}
   const id=nx.map(n=>n.beat+':'+n.midi).join();if(id!==marked){clearNext();marked=id;nx.forEach(n=>keys[n.midi]&&keys[n.midi].classList.add('next-'+n.hand))}
   if(!G.over&&p>=LEN)finish();
