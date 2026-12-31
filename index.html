@@ -46,9 +46,18 @@ h2{font-size:clamp(26px,4vw,38px)}
 #hands [data-v=R][aria-pressed=true]{background:var(--right);color:var(--dark)}
 #hands [data-v=L][aria-pressed=true]{background:var(--left);color:var(--dark)}
 .head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}.head h1{flex:1 1 260px;overflow-wrap:anywhere}.head h1.long{font-size:clamp(22px,3.4vw,32px)}
-.head button,#list button{background:none;box-shadow:inset 0 0 0 3px var(--dark);border-radius:18px;padding:0 16px}
-#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr));gap:10px;margin-top:14px}#list div{display:flex;gap:10px}#list small{display:block;font-size:14px;line-height:1.2;padding-bottom:4px}#list .song{flex:1;text-align:left;font-size:20px;min-height:60px;overflow-wrap:anywhere}#list .song[aria-pressed=true]{background:var(--dark);color:var(--ink)}
-#songs h3{margin:22px 0 0;font-size:18px}#songs p{margin:6px 0;font-size:16px}
+.head button{background:none;box-shadow:inset 0 0 0 3px var(--dark);border-radius:18px;padding:0 16px}
+#songs{grid-template-rows:minmax(0,1fr);overflow:hidden}
+#songs>div{display:flex;flex-direction:column;height:min(100%,1100px);padding-bottom:18px}
+#list{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;margin-top:12px;border-block:3px solid #d9dcc8}
+#list h3{position:sticky;top:0;background:#e3ead9;margin:0;padding:8px 14px;font-size:17px}
+#list .song{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:66px;padding:8px 14px;text-align:left;font-size:clamp(19px,2.8vw,24px);background:none;border-bottom:2px solid #e3e4d2}
+#list .song span{min-width:0;overflow-wrap:anywhere}
+.lv{flex:none;font-style:normal;letter-spacing:2px;color:#d98a00;white-space:nowrap}.lv u{text-decoration:none;color:#cfd2c0}
+#list .song[aria-pressed=true]{background:var(--dark);color:var(--ink)}#list .song[aria-pressed=true] .lv{color:var(--star)}#list .song[aria-pressed=true] .lv u{color:#46656c}
+#songs .foot{display:flex;gap:10px;margin-top:14px}#songs .foot .go{margin:0;flex:2}#songs .foot #bManage{flex:1;background:none;box-shadow:inset 0 0 0 3px var(--dark);border-radius:24px;padding:0 10px}
+#mine div,#trash div{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;border-bottom:2px solid #e3e4d2;font-weight:700}#mine button,#trash button{flex:none;background:none;box-shadow:inset 0 0 0 3px var(--dark);border-radius:16px;padding:0 18px;min-height:46px}
+#manage h3{margin:22px 0 0;font-size:19px}#manage p{margin:6px 0;font-size:16px}
 textarea{width:100%;margin-top:12px;font:inherit;font-size:16px;border:3px solid var(--dark);border-radius:14px;padding:10px;background:#fff;color:var(--dark);-webkit-user-select:text;user-select:text}
 .tempo{display:grid;grid-template-columns:72px 1fr 72px;gap:10px;align-items:center;margin-top:10px}.tempo button{background:#e3ead9;border-radius:18px;font-size:28px;font-weight:900;min-height:52px}.tempo output{text-align:center;font-weight:700;font-size:18px}
 .row button:disabled{opacity:.35}
@@ -130,14 +139,23 @@ input[type=checkbox]{width:28px;height:28px;accent-color:#c4402a;flex:none}
   <div class="sheet" id="songs" hidden><div>
     <h2>きょくを えらぶ</h2>
     <div id="list"></div>
-    <h3>曲をふやす(おうちの方へ)</h3>
+    <div class="foot"><button class="go" id="bSongsClose">とじる</button><button id="bManage">おうちの方へ<br>曲をふやす・けす</button></div>
+  </div></div>
+
+  <div class="sheet" id="manage" hidden><div>
+    <h2>曲をふやす・けす</h2>
+    <h3>曲をふやす</h3>
     <div class="sub"><button id="bPhoto">がくふの しゃしんから つくる</button></div>
     <p>楽譜の写真を選ぶと、練習できる曲になります。楽譜データ(MusicXML、MIDI)を選ぶか、曲の読み込み画面の「練習画面用にコピー」で写したものを貼り付けます。曲はこの端末の中だけに保存され、公開されません。</p>
     <div class="sub"><button id="bFile">ファイルを えらぶ</button></div>
     <input type="file" id="file" hidden>
     <textarea id="paste" rows="2" placeholder="ここに貼り付け" aria-label="コピーした曲を貼り付け"></textarea>
     <p id="addMsg" role="status"></p>
-    <button class="go" id="bSongsClose">とじる</button>
+    <h3>ふやした曲をけす</h3>
+    <p>けした曲は下の「けした曲」に残り、いつでも元に戻せます。</p>
+    <div id="mine"></div>
+    <div id="trashBox"><h3>けした曲</h3><div id="trash"></div></div>
+    <button class="go" id="bManageClose">曲の一覧へもどる</button>
   </div></div>
 
   <div class="sheet" id="help" hidden><div>
@@ -177,37 +195,79 @@ const M=[[67,1],[67,1],[65,1],[65,1],[64,1],[64,1],[62,2]];
 const LA=[[48,4],[53,2],[48,2],[53,2],[48,2],[55,2],[48,2]], LM=[[48,2],[53,2],[48,2],[55,2]];
 const TWINKLE={title:'きらきらぼし',bpm:96,beatsPerBar:4,notes:[...seq('R',[...A,...M,...M,...A]),...seq('L',[...LA,...LM,...LM,...LA])].sort((a,b)=>a.beat-b.beat)};
 /* 最初から入っている曲。すべて著作権の切れたメロディーで、左手はこのアプリ用に付けたもの。
-   1小節ごとに | で区切る。音:長さ(拍、省くと1)。, は1オクターブ下、' は上、- は休み。左手は1小節を等分する */
+   1小節ごとに | で区切る。音:長さ(拍、省くと1)。# は半音上、, は1オクターブ下、' は上、- は休み。左手は1小節を等分する */
 const PITCH={ド:60,レ:62,ミ:64,ファ:65,ソ:67,ラ:69,シ:71};
-const tune=(title,level,bpm,bpb,R,L)=>{
+const tune=(title,bpm,bpb,R,L)=>{
   const notes=[],put=(txt,hand,base)=>txt.split('|').forEach((bar,i)=>{let b=i*bpb;const t=bar.trim().split(/\s+/);t.forEach(q=>{
-    const m=q.match(/^(-|ファ|[ドレミソラシ])([,']?)(?::([\d.]+))?$/);if(!m)throw new Error(title+' '+q);
-    const dur=hand==='L'?bpb/t.length:+(m[3]||1);if(m[1]!=='-')notes.push({beat:b,dur,midi:PITCH[m[1]]+base+(m[2]===','?-12:m[2]?12:0),hand});b+=dur});
+    const m=q.match(/^(-|ファ|[ドレミソラシ])(#?)([,']?)(?::([\d.]+))?$/);if(!m)throw new Error(title+' '+q);
+    const dur=hand==='L'?bpb/t.length:+(m[4]||1);if(m[1]!=='-')notes.push({beat:b,dur,midi:PITCH[m[1]]+!!m[2]+base+(m[3]===','?-12:m[3]?12:0),hand});b+=dur});
     if(Math.abs(b-(i+1)*bpb)>1e-6)throw new Error(title+' '+(i+1)+'小節目の長さ')});
-  put(R,'R',0);put(L,'L',-12);return {title,level,bpm,beatsPerBar:bpb,notes:notes.sort((a,b)=>a.beat-b.beat),end:R.split('|').length*bpb};
+  put(R,'R',0);put(L,'L',-12);
+  // 右手と同じ鍵盤になる左手の音は、1オクターブ下げる
+  notes.forEach(n=>{if(n.hand==='L'&&notes.some(o=>o.hand==='R'&&o.midi===n.midi&&o.beat<n.beat+n.dur&&n.beat<o.beat+o.dur))n.midi-=12});
+  return {title,bpm,beatsPerBar:bpb,notes:notes.sort((a,b)=>a.beat-b.beat),end:R.split('|').length*bpb};
 };
 const TUNES=[
- tune('メリーさんの ひつじ',1,100,4,'ミ:1.5 レ:.5 ド レ|ミ ミ ミ:2|レ レ レ:2|ミ ソ ソ:2|ミ:1.5 レ:.5 ド レ|ミ ミ ミ:2|レ レ ミ:1.5 レ:.5|ド:4','ド|ド|ソ|ド|ド|ド|ソ|ド'),
- tune('ちょうちょう',1,108,4,'ソ ミ ミ:2|ファ レ レ:2|ド レ ミ ファ|ソ ソ ソ:2|ソ ミ ミ ミ|ファ レ レ レ|ド ミ ソ ソ|ミ ミ ミ:2|レ レ レ レ|レ ミ ファ:2|ミ ミ ミ ミ|ミ ファ ソ:2|ソ ミ ミ ミ|ファ レ レ:2|ド ミ ソ ソ|ミ ミ ミ:2','ド|ソ|ド|ド|ド|ソ|ド|ド|ソ|ソ|ド|ド|ド|ソ|ド|ド'),
- tune('かえるの うた',1,108,4,'ド レ ミ ファ|ミ レ ド -|ミ ファ ソ ラ|ソ ファ ミ -|ド - ド -|ド - ド -|ド:.5 ド:.5 レ:.5 レ:.5 ミ:.5 ミ:.5 ファ:.5 ファ:.5|ミ レ ド -','ド|ド|ド|ド|ド|ド|ド|ソ ド'),
- tune('ぶんぶんぶん',1,92,2,'ソ ファ|ミ:2|レ:.5 ミ:.5 ファ:.5 レ:.5|ド:2|ミ:.5 ファ:.5 ソ:.5 ミ:.5|レ:.5 ミ:.5 ファ:.5 レ:.5|ミ:.5 ファ:.5 ソ:.5 ミ:.5|レ:.5 ミ:.5 ファ:.5 レ:.5|ソ ファ|ミ:2|レ:.5 ミ:.5 ファ:.5 レ:.5|ド:2','ド|ド|ソ|ド|ド|ソ|ド|ソ|ド|ド|ソ|ド'),
- tune('ロンドンばし',2,104,4,'ソ:1.5 ラ:.5 ソ ファ|ミ ファ ソ:2|レ ミ ファ:2|ミ ファ ソ:2|ソ:1.5 ラ:.5 ソ ファ|ミ ファ ソ:2|レ:2 ソ:2|ミ ド:3','ド|ド|ソ|ド|ド|ド|ソ|ド'),
- tune('かねが なる',2,104,4,'ド レ ミ ド|ド レ ミ ド|ミ ファ ソ:2|ミ ファ ソ:2|ソ:.5 ラ:.5 ソ:.5 ファ:.5 ミ ド|ソ:.5 ラ:.5 ソ:.5 ファ:.5 ミ ド|ド ソ, ド:2|ド ソ, ド:2','ド|ド|ド|ド|ド|ド|ド|ド'),
- tune('よろこびの うた',2,108,4,'ミ ミ ファ ソ|ソ ファ ミ レ|ド ド レ ミ|ミ:1.5 レ:.5 レ:2|ミ ミ ファ ソ|ソ ファ ミ レ|ド ド レ ミ|レ:1.5 ド:.5 ド:2|レ レ ミ ド|レ ミ:.5 ファ:.5 ミ ド|レ ミ:.5 ファ:.5 ミ レ|ド レ ソ,:2|ミ ミ ファ ソ|ソ ファ ミ レ|ド ド レ ミ|レ:1.5 ド:.5 ド:2','ド|ソ|ド|ソ|ド|ソ|ド|ソ ド|ソ|ソ|ソ|ド ソ|ド|ソ|ド|ソ ド'),
- tune('ジングルベル',2,120,4,"ミ ミ ミ:2|ミ ミ ミ:2|ミ ソ ド:1.5 レ:.5|ミ:4|ファ ファ ファ:1.5 ファ:.5|ファ ミ ミ ミ:.5 ミ:.5|ミ レ レ ミ|レ:2 ソ:2|ミ ミ ミ:2|ミ ミ ミ:2|ミ ソ ド:1.5 レ:.5|ミ:4|ファ ファ ファ:1.5 ファ:.5|ファ ミ ミ ミ:.5 ミ:.5|ソ ソ ファ レ|ド:4",'ド|ド|ド|ド|ファ|ド|ソ|ソ|ド|ド|ド|ド|ファ|ド|ソ|ド'),
- tune('さくら さくら',3,84,4,"ラ ラ シ:2|ラ ラ シ:2|ラ シ ド' シ|ラ シ:.5 ラ:.5 ファ:2|ミ ド ミ ファ|ミ ミ:.5 ド:.5 シ,:2|ラ シ ド' シ|ラ シ:.5 ラ:.5 ファ:2|ミ ド ミ ファ|ミ ミ:.5 ド:.5 シ,:2|ラ ラ シ:2|ラ ラ シ:2|ミ ファ シ:.5 ラ:.5 ファ|ミ:4",'ラ|ラ|ラ|ファ|ド|ミ|ラ|ファ|ド|ミ|ラ|ラ|ファ|ミ'),
- tune('おたんじょうびの うた',2,100,3,"- - ソ:.75 ソ:.25|ラ ソ ド'|シ:2 ソ:.75 ソ:.25|ラ ソ レ'|ド':2 ソ:.75 ソ:.25|ソ' ミ' ド'|シ ラ ファ':.75 ファ':.25|ミ' ド' レ'|ド':3",'-|ド|ソ|ソ|ド|ド|ファ|ソ|ド'),
- tune('こぎつね',1,104,4,"ド レ ミ ファ|ソ ソ ソ ソ|ラ ファ ド' ラ|ソ:2 -:2|ラ ファ ド' ラ|ソ:2 -:2|ソ ファ ファ ファ|ファ ミ ミ ミ|ミ レ レ ソ,|ミ:2 -:2|ソ ファ ファ ファ|ファ ミ ミ ミ|ミ レ レ ミ|ド:2 -:2",'ド|ド|ファ|ド|ファ|ド|ソ|ド|ソ|ド|ソ|ド|ソ|ド'),
- tune('もみの き',3,96,3,'- - ソ,|ド:.75 ド:.25 ド レ|ミ:.75 ミ:.25 ミ:1.5 ド:.5|レ:.5 ミ:.5 ファ シ,|レ ド -:.5 ソ:.5|ソ:.5 ミ:.5 ラ:1.5 ソ:.5|ソ:.75 ファ:.25 ファ:1.5 ファ:.5|ファ:.5 レ:.5 ソ:1.5 ファ:.5|ファ:.75 ミ:.25 ミ ソ,|ド:.75 ド:.25 ド レ|ミ:.75 ミ:.25 ミ:1.5 ド:.5|レ:.5 ミ:.5 ファ シ,|レ ド -','-|ド|ド|ソ|ド|ド|ファ|ソ|ド|ド|ド|ソ|ド'),
- tune('ゆかいな まきば',2,112,4,'ド ド ド ソ,|ラ, ラ, ソ,:2|ミ ミ レ レ|ド:3 ソ,|ド ド ド ソ,|ラ, ラ, ソ,:2|ミ ミ レ レ|ド:3 ソ,:.5 ソ,:.5|ド ド ド ソ,:.5 ソ,:.5|ド ド ド -|ド:.5 ド:.5 ド ド:.5 ド:.5 ド|ド:.5 ド:.5 ド:.5 ド:.5 ド ド|ド ド ド ソ,|ラ, ラ, ソ,:2|ミ ミ レ レ|ド:4','ド|ファ ド|ソ|ド|ド|ファ ド|ソ|ド|ド|ド|ド|ド|ド|ファ ド|ソ|ド'),
- tune('せいじゃの こうしん',2,132,4,'- ド ミ ファ|ソ:4|- ド ミ ファ|ソ:4|- ド ミ ファ|ソ:2 ミ:2|ド:2 ミ:2|レ:4|- ミ ミ レ|ド:3 ド|ミ:2 ソ ソ|ファ:4|- - ミ ファ|ソ:2 ミ:2|ド:2 レ:2|ド:4','-|ド|ド|ド|ド|ド|ド|ソ|ソ|ド|ド|ファ|ファ|ド|ド ソ|ド'),
- tune('アルプス いちまんじゃく',2,120,4,"ド' ド' レ' ミ'|ド' ミ' レ' ソ|ド' ド' レ' ミ'|ド':2 シ:2|ド' ド' レ' ミ'|ファ' ミ' レ' ド'|シ ソ ラ シ|ド':2 ド':2|ラ:1.5 シ:.5 ラ ソ|ラ シ ド':2|ソ:1.5 ラ:.5 ソ ファ|ミ:2 ソ:2|ラ:1.5 シ:.5 ラ ソ|ラ シ ド' ラ|ソ ド' シ レ'|ド':2 ド':2",'ド|ド ソ|ド|ド ソ|ド|ファ|ソ|ド|ファ|ファ|ド|ド|ファ|ファ|ソ|ド'),
- tune('ボートを こごう',2,96,3,"ド:1.5 ド:1.5|ド:1 レ:.5 ミ:1.5|ミ:1 レ:.5 ミ:1 ファ:.5|ソ:3|ド':.5 ド':.5 ド':.5 ソ:.5 ソ:.5 ソ:.5|ミ:.5 ミ:.5 ミ:.5 ド:.5 ド:.5 ド:.5|ソ:1 ファ:.5 ミ:1 レ:.5|ド:3",'ド|ド|ド|ド|ド|ド|ソ|ド'),
- tune('もろびと こぞりて',3,120,4,"ド':2 シ:1.5 ラ:.5|ソ:3 ファ|ミ:2 レ:2|ド:3 ソ|ラ:3 ラ|シ:3 シ|ド':3 ド'|ド' シ ラ ソ|ソ:1.5 ファ:.5 ミ ド'|ド' シ ラ ソ|ソ:1.5 ファ:.5 ミ ミ|ミ ミ ミ ミ:.5 ファ:.5|ソ:3 ファ:.5 ミ:.5|レ レ レ レ:.5 ミ:.5|ファ:3 ミ:.5 レ:.5|ド ド':2 ラ|ソ:1.5 ファ:.5 ミ ファ|ミ:2 レ:2|ド:4",'ド|ド|ド ソ|ド|ファ|ソ|ド|ド|ド|ド|ド|ド|ド|ソ|ソ|ド ファ|ド|ド ソ|ド'),
- tune('おお スザンナ',3,120,4,'- - - ド:.5 レ:.5|ミ ソ ソ:1.5 ラ:.5|ソ ミ ド:1.5 レ:.5|ミ ミ レ ド|レ:3 ド:.5 レ:.5|ミ ソ ソ:1.5 ラ:.5|ソ ミ ド:1.5 レ:.5|ミ ミ レ レ|ド:3 -|ファ:2 ファ:2|ラ ラ:2 ラ|ソ ソ ミ ド|レ:3 ド:.5 レ:.5|ミ ソ ソ:1.5 ラ:.5|ソ ミ ド:1.5 レ:.5|ミ ミ レ レ|ド:4','-|ド|ド|ド|ソ|ド|ド|ド ソ|ド|ファ|ファ|ド|ソ|ド|ド|ド ソ|ド'),
- tune('アメイジング グレイス',3,84,3,'- - ソ,|ド:2 ミ:.5 ド:.5|ミ:2 レ|ド:2 ラ,|ソ,:2 ソ,|ド:2 ミ:.5 ド:.5|ミ:2 レ|ソ:3|- - ミ|ソ:2 ミ:.5 ド:.5|ミ:2 レ|ド:2 ラ,|ソ,:2 ソ,|ド:2 ミ:.5 ド:.5|ミ:2 レ|ド:3','-|ド|ド|ファ|ド|ド|ド|ソ|ソ|ド|ド|ファ|ド|ド|ソ|ド'),
- tune('きよしこの よる',3,96,3,"ソ:1.5 ラ:.5 ソ|ミ:3|ソ:1.5 ラ:.5 ソ|ミ:3|レ':2 レ'|シ:3|ド':2 ド'|ソ:3|ラ:2 ラ|ド':1.5 シ:.5 ラ|ソ:1.5 ラ:.5 ソ|ミ:3|ラ:2 ラ|ド':1.5 シ:.5 ラ|ソ:1.5 ラ:.5 ソ|ミ:3|レ':2 レ'|ファ':1.5 レ':.5 シ|ド':3|ミ':3|ド' ソ ミ|ソ:1.5 ファ:.5 レ|ド:3|ド:3",'ド|ド|ド|ド|ソ|ソ|ド|ド|ファ|ファ|ド|ド|ファ|ファ|ド|ド|ソ|ソ|ド|ド|ド|ソ|ド|ド')
+ tune('メリーさんの ひつじ',100,4,'ミ:1.5 レ:.5 ド レ|ミ ミ ミ:2|レ レ レ:2|ミ ソ ソ:2|ミ:1.5 レ:.5 ド レ|ミ ミ ミ:2|レ レ ミ:1.5 レ:.5|ド:4','ド|ド|ソ|ド|ド|ド|ソ|ド'),
+ tune('ちょうちょう',108,4,'ソ ミ ミ:2|ファ レ レ:2|ド レ ミ ファ|ソ ソ ソ:2|ソ ミ ミ ミ|ファ レ レ レ|ド ミ ソ ソ|ミ ミ ミ:2|レ レ レ レ|レ ミ ファ:2|ミ ミ ミ ミ|ミ ファ ソ:2|ソ ミ ミ ミ|ファ レ レ:2|ド ミ ソ ソ|ミ ミ ミ:2','ド|ソ|ド|ド|ド|ソ|ド|ド|ソ|ソ|ド|ド|ド|ソ|ド|ド'),
+ tune('かえるの うた',108,4,'ド レ ミ ファ|ミ レ ド -|ミ ファ ソ ラ|ソ ファ ミ -|ド - ド -|ド - ド -|ド:.5 ド:.5 レ:.5 レ:.5 ミ:.5 ミ:.5 ファ:.5 ファ:.5|ミ レ ド -','ド|ド|ド|ド|ド|ド|ド|ソ ド'),
+ tune('ぶんぶんぶん',92,2,'ソ ファ|ミ:2|レ:.5 ミ:.5 ファ:.5 レ:.5|ド:2|ミ:.5 ファ:.5 ソ:.5 ミ:.5|レ:.5 ミ:.5 ファ:.5 レ:.5|ミ:.5 ファ:.5 ソ:.5 ミ:.5|レ:.5 ミ:.5 ファ:.5 レ:.5|ソ ファ|ミ:2|レ:.5 ミ:.5 ファ:.5 レ:.5|ド:2','ド|ド|ソ|ド|ド|ソ|ド|ソ|ド|ド|ソ|ド'),
+ tune('ロンドンばし',104,4,'ソ:1.5 ラ:.5 ソ ファ|ミ ファ ソ:2|レ ミ ファ:2|ミ ファ ソ:2|ソ:1.5 ラ:.5 ソ ファ|ミ ファ ソ:2|レ:2 ソ:2|ミ ド:3','ド|ド|ソ|ド|ド|ド|ソ|ド'),
+ tune('かねが なる',104,4,'ド レ ミ ド|ド レ ミ ド|ミ ファ ソ:2|ミ ファ ソ:2|ソ:.5 ラ:.5 ソ:.5 ファ:.5 ミ ド|ソ:.5 ラ:.5 ソ:.5 ファ:.5 ミ ド|ド ソ, ド:2|ド ソ, ド:2','ド|ド|ド|ド|ド|ド|ド|ド'),
+ tune('よろこびの うた',108,4,'ミ ミ ファ ソ|ソ ファ ミ レ|ド ド レ ミ|ミ:1.5 レ:.5 レ:2|ミ ミ ファ ソ|ソ ファ ミ レ|ド ド レ ミ|レ:1.5 ド:.5 ド:2|レ レ ミ ド|レ ミ:.5 ファ:.5 ミ ド|レ ミ:.5 ファ:.5 ミ レ|ド レ ソ,:2|ミ ミ ファ ソ|ソ ファ ミ レ|ド ド レ ミ|レ:1.5 ド:.5 ド:2','ド|ソ|ド|ソ|ド|ソ|ド|ソ ド|ソ|ソ|ソ|ド ソ|ド|ソ|ド|ソ ド'),
+ tune('ジングルベル',120,4,"ミ ミ ミ:2|ミ ミ ミ:2|ミ ソ ド:1.5 レ:.5|ミ:4|ファ ファ ファ:1.5 ファ:.5|ファ ミ ミ ミ:.5 ミ:.5|ミ レ レ ミ|レ:2 ソ:2|ミ ミ ミ:2|ミ ミ ミ:2|ミ ソ ド:1.5 レ:.5|ミ:4|ファ ファ ファ:1.5 ファ:.5|ファ ミ ミ ミ:.5 ミ:.5|ソ ソ ファ レ|ド:4",'ド|ド|ド|ド|ファ|ド|ソ|ソ|ド|ド|ド|ド|ファ|ド|ソ|ド'),
+ tune('さくら さくら',84,4,"ラ ラ シ:2|ラ ラ シ:2|ラ シ ド' シ|ラ シ:.5 ラ:.5 ファ:2|ミ ド ミ ファ|ミ ミ:.5 ド:.5 シ,:2|ラ シ ド' シ|ラ シ:.5 ラ:.5 ファ:2|ミ ド ミ ファ|ミ ミ:.5 ド:.5 シ,:2|ラ ラ シ:2|ラ ラ シ:2|ミ ファ シ:.5 ラ:.5 ファ|ミ:4",'ラ|ラ|ラ|ファ|ド|ミ|ラ|ファ|ド|ミ|ラ|ラ|ファ|ミ'),
+ tune('おたんじょうびの うた',100,3,"- - ソ:.75 ソ:.25|ラ ソ ド'|シ:2 ソ:.75 ソ:.25|ラ ソ レ'|ド':2 ソ:.75 ソ:.25|ソ' ミ' ド'|シ ラ ファ':.75 ファ':.25|ミ' ド' レ'|ド':3",'-|ド|ソ|ソ|ド|ド|ファ|ソ|ド'),
+ tune('こぎつね',104,4,"ド レ ミ ファ|ソ ソ ソ ソ|ラ ファ ド' ラ|ソ:2 -:2|ラ ファ ド' ラ|ソ:2 -:2|ソ ファ ファ ファ|ファ ミ ミ ミ|ミ レ レ ソ,|ミ:2 -:2|ソ ファ ファ ファ|ファ ミ ミ ミ|ミ レ レ ミ|ド:2 -:2",'ド|ド|ファ|ド|ファ|ド|ソ|ド|ソ|ド|ソ|ド|ソ|ド'),
+ tune('もみの き',96,3,'- - ソ,|ド:.75 ド:.25 ド レ|ミ:.75 ミ:.25 ミ:1.5 ド:.5|レ:.5 ミ:.5 ファ シ,|レ ド -:.5 ソ:.5|ソ:.5 ミ:.5 ラ:1.5 ソ:.5|ソ:.75 ファ:.25 ファ:1.5 ファ:.5|ファ:.5 レ:.5 ソ:1.5 ファ:.5|ファ:.75 ミ:.25 ミ ソ,|ド:.75 ド:.25 ド レ|ミ:.75 ミ:.25 ミ:1.5 ド:.5|レ:.5 ミ:.5 ファ シ,|レ ド -','-|ド|ド|ソ|ド|ド|ファ|ソ|ド|ド|ド|ソ|ド'),
+ tune('ゆかいな まきば',112,4,'ド ド ド ソ,|ラ, ラ, ソ,:2|ミ ミ レ レ|ド:3 ソ,|ド ド ド ソ,|ラ, ラ, ソ,:2|ミ ミ レ レ|ド:3 ソ,:.5 ソ,:.5|ド ド ド ソ,:.5 ソ,:.5|ド ド ド -|ド:.5 ド:.5 ド ド:.5 ド:.5 ド|ド:.5 ド:.5 ド:.5 ド:.5 ド ド|ド ド ド ソ,|ラ, ラ, ソ,:2|ミ ミ レ レ|ド:4','ド|ファ ド|ソ|ド|ド|ファ ド|ソ|ド|ド|ド|ド|ド|ド|ファ ド|ソ|ド'),
+ tune('せいじゃの こうしん',132,4,'- ド ミ ファ|ソ:4|- ド ミ ファ|ソ:4|- ド ミ ファ|ソ:2 ミ:2|ド:2 ミ:2|レ:4|- ミ ミ レ|ド:3 ド|ミ:2 ソ ソ|ファ:4|- - ミ ファ|ソ:2 ミ:2|ド:2 レ:2|ド:4','-|ド|ド|ド|ド|ド|ド|ソ|ソ|ド|ド|ファ|ファ|ド|ド ソ|ド'),
+ tune('アルプス いちまんじゃく',120,4,"ド' ド' レ' ミ'|ド' ミ' レ' ソ|ド' ド' レ' ミ'|ド':2 シ:2|ド' ド' レ' ミ'|ファ' ミ' レ' ド'|シ ソ ラ シ|ド':2 ド':2|ラ:1.5 シ:.5 ラ ソ|ラ シ ド':2|ソ:1.5 ラ:.5 ソ ファ|ミ:2 ソ:2|ラ:1.5 シ:.5 ラ ソ|ラ シ ド' ラ|ソ ド' シ レ'|ド':2 ド':2",'ド|ド ソ|ド|ド ソ|ド|ファ|ソ|ド|ファ|ファ|ド|ド|ファ|ファ|ソ|ド'),
+ tune('ボートを こごう',96,3,"ド:1.5 ド:1.5|ド:1 レ:.5 ミ:1.5|ミ:1 レ:.5 ミ:1 ファ:.5|ソ:3|ド':.5 ド':.5 ド':.5 ソ:.5 ソ:.5 ソ:.5|ミ:.5 ミ:.5 ミ:.5 ド:.5 ド:.5 ド:.5|ソ:1 ファ:.5 ミ:1 レ:.5|ド:3",'ド|ド|ド|ド|ド|ド|ソ|ド'),
+ tune('もろびと こぞりて',120,4,"ド':2 シ:1.5 ラ:.5|ソ:3 ファ|ミ:2 レ:2|ド:3 ソ|ラ:3 ラ|シ:3 シ|ド':3 ド'|ド' シ ラ ソ|ソ:1.5 ファ:.5 ミ ド'|ド' シ ラ ソ|ソ:1.5 ファ:.5 ミ ミ|ミ ミ ミ ミ:.5 ファ:.5|ソ:3 ファ:.5 ミ:.5|レ レ レ レ:.5 ミ:.5|ファ:3 ミ:.5 レ:.5|ド ド':2 ラ|ソ:1.5 ファ:.5 ミ ファ|ミ:2 レ:2|ド:4",'ド|ド|ド ソ|ド|ファ|ソ|ド|ド|ド|ド|ド|ド|ド|ソ|ソ|ド ファ|ド|ド ソ|ド'),
+ tune('おお スザンナ',120,4,'- - - ド:.5 レ:.5|ミ ソ ソ:1.5 ラ:.5|ソ ミ ド:1.5 レ:.5|ミ ミ レ ド|レ:3 ド:.5 レ:.5|ミ ソ ソ:1.5 ラ:.5|ソ ミ ド:1.5 レ:.5|ミ ミ レ レ|ド:3 -|ファ:2 ファ:2|ラ ラ:2 ラ|ソ ソ ミ ド|レ:3 ド:.5 レ:.5|ミ ソ ソ:1.5 ラ:.5|ソ ミ ド:1.5 レ:.5|ミ ミ レ レ|ド:4','-|ド|ド|ド|ソ|ド|ド|ド ソ|ド|ファ|ファ|ド|ソ|ド|ド|ド ソ|ド'),
+ tune('アメイジング グレイス',84,3,'- - ソ,|ド:2 ミ:.5 ド:.5|ミ:2 レ|ド:2 ラ,|ソ,:2 ソ,|ド:2 ミ:.5 ド:.5|ミ:2 レ|ソ:3|- - ミ|ソ:2 ミ:.5 ド:.5|ミ:2 レ|ド:2 ラ,|ソ,:2 ソ,|ド:2 ミ:.5 ド:.5|ミ:2 レ|ド:3','-|ド|ド|ファ|ド|ド|ド|ソ|ソ|ド|ド|ファ|ド|ド|ソ|ド'),
+ tune('きよしこの よる',96,3,"ソ:1.5 ラ:.5 ソ|ミ:3|ソ:1.5 ラ:.5 ソ|ミ:3|レ':2 レ'|シ:3|ド':2 ド'|ソ:3|ラ:2 ラ|ド':1.5 シ:.5 ラ|ソ:1.5 ラ:.5 ソ|ミ:3|ラ:2 ラ|ド':1.5 シ:.5 ラ|ソ:1.5 ラ:.5 ソ|ミ:3|レ':2 レ'|ファ':1.5 レ':.5 シ|ド':3|ミ':3|ド' ソ ミ|ソ:1.5 ファ:.5 レ|ド:3|ド:3",'ド|ド|ド|ド|ソ|ソ|ド|ド|ファ|ファ|ド|ド|ファ|ファ|ド|ド|ソ|ソ|ド|ド|ド|ソ|ド|ド'),
+ tune('ひのまる',100,4,'ド ド レ レ|ミ ミ レ:2|ミ ミ ソ ソ|ラ ラ ソ:2|ラ ラ ソ ソ|ミ ド レ:2|ソ ソ ミ ド|レ ミ ド:2','ド|ド ソ|ド|ファ ド|ファ ド|ド ソ|ド|ソ ド'),
+ tune('はと',96,2,'ド レ|ミ:2|ソ:.5 ミ:.5 ド|レ:2|ド レ:.5 ミ:.5|ソ:.5 ソ:.5 ミ:.5 ミ:.5|ソ:.5 ミ:.5 ド:.5 レ:.5|ミ:2|ソ:.5 ソ:.5 ソ:.5 ミ:.5|ラ:.5 ラ:.5 ラ:.5 ソ:.5|ミ:.5 ミ:.5 ミ:.5 レ:.5|ド:2','ド|ド|ド|ソ|ド|ド|ド|ド|ド|ファ|ソ|ド'),
+ tune('ほたる こい',88,2,'ラ:2|ラ:2|ラ ソ:.5 ソ:.5|ラ:2|ラ ラ:.5 ラ:.5|ラ シ:.5 シ:.5|ラ ラ:.5 ソ:.5|ミ:2|ラ ラ:.5 ラ:.5|ラ シ:.5 シ:.5|ラ ラ:.5 ソ:.5|ミ:2|ラ:2|ラ:2|ラ ソ:.5 ソ:.5|ラ:2','ラ|ラ|ラ|ラ|ラ|ラ|ラ|ミ|ラ|ラ|ラ|ミ|ラ|ラ|ラ|ラ'),
+ tune('かっこう',120,3,'ソ ミ -|ソ ミ -|レ ド レ|ド:2 -|レ レ ミ|ファ:2 レ|ミ ミ ファ|ソ:2 ミ|ソ:2 ミ|ソ:2 ミ|ファ ミ レ|ド:3','ド|ド|ソ|ド|ソ|ソ|ド|ド|ド|ド|ソ|ド'),
+ tune('ふゆさん さようなら',112,3,'ミ ミ レ|ド:3|ミ ミ レ|ド:3|ミ ファ ソ|ソ ファ:.5 ミ:.5 ファ|レ ミ ファ|ファ ミ:.5 レ:.5 ミ|ミ ミ ファ|ソ:3|ミ ミ レ|ド:3','ド|ド|ド|ド|ド|ソ|ソ|ド|ド|ド|ソ|ド'),
+ tune('ロング ロング アゴー',100,4,'ド ド:.5 レ:.5 ミ ミ:.5 ファ:.5|ソ ラ:.5 ソ:.5 ミ:2|ソ ファ:.5 ミ:.5 レ:2|ファ ミ:.5 レ:.5 ド:2|ド ド:.5 レ:.5 ミ ミ:.5 ファ:.5|ソ ラ:.5 ソ:.5 ミ:2|ソ ファ:.5 ミ:.5 レ:2|ファ ミ:.5 レ:.5 ド:2','ド|ド|ソ|ソ ド|ド|ド|ソ|ソ ド'),
+ tune('むすんで ひらいて',104,4,'ミ ミ:.5 レ:.5 ド ド|レ レ ミ:.5 レ:.5 ド|ソ ソ:.5 ファ:.5 ミ ミ|レ:.5 ド:.5 レ:.5 ミ:.5 ド:2|ミ ミ:.5 ファ:.5 ソ:.5 ソ:.5 ソ|ラ ラ ソ:.5 ファ:.5 ミ|ミ ミ:.5 ファ:.5 ソ ソ|ラ ラ ソ:2|ミ ミ:.5 レ:.5 ド ド|レ レ ミ:.5 レ:.5 ド|ソ ソ:.5 ファ:.5 ミ ミ|レ:.5 ド:.5 レ:.5 ミ:.5 ド:2','ド|ソ ド|ド|ソ ド|ド|ファ ド|ド|ファ ド|ド|ソ ド|ド|ソ ド'),
+ tune('はるの おがわ',112,4,"ミ ソ ラ ソ|ミ ソ ド' ド'|ラ ラ ソ ミ|ド レ ミ:2|ミ ソ ラ ソ|ミ ソ ド' ド'|ラ ラ ソ ミ|レ ミ ド:2|レ ミ レ ソ|ラ ラ ソ ラ|ド' ド' シ ラ|ソ ソ ミ:2|ミ ソ ラ ソ|ミ ソ ド' ド'|ラ ラ ソ ミ|レ ミ ド:2",'ド|ド|ファ ド|ド|ド|ド|ファ ド|ソ ド|ソ|ファ|ド ファ|ド|ド|ド|ファ ド|ソ ド'),
+ tune('アマリリス',108,4,"ソ ラ ソ ド'|ソ ラ ソ:2|ラ ラ ソ ラ|ソ:.5 ファ:.5 ミ:.5 レ:.5 ミ ド|ソ ラ ソ ド'|ソ ラ ソ:2|ラ ラ ソ ラ|ソ:.5 ファ:.5 ミ:.5 レ:.5 ド:2",'ド|ド|ファ|ド|ド|ド|ファ|ソ ド'),
+ tune('どんぐり ころころ',88,2,"ソ ミ:.5 ミ:.5|ファ:.5 ミ:.5 レ:.5 ド:.5|ソ ミ:.5 ミ:.5|レ:2|ミ ソ:.5 ソ:.5|ラ:.5 ラ ラ:.5|ド' ミ:.5 ミ:.5|ソ:2|ソ ミ:.5 ミ:.5|ファ:.5 ミ:.5 レ:.5 ド:.5|ソ ミ:.5 ミ:.5|レ:2|ソ ミ:.5 ミ:.5|ラ:.5 ラ:.5 ソ:.5 ソ:.5|ラ:.5 ラ:.5 シ:.5 シ:.5|ド':2",'ド|ド|ド|ソ|ド|ファ|ド|ド|ド|ド|ド|ソ|ド|ファ|ソ|ド'),
+ tune('ゆうやけ こやけ',76,2,"ソ:.5 ソ:.5 ソ:.5 ラ:.5|ソ:.5 ソ:.5 ソ:.5 ミ:.5|ド:.5 ド:.5 レ:.5 ミ:.5|レ:2|ミ ミ:.5 ソ:.5|ラ:.5 ド':.5 ド':.5 ラ:.5|ソ:.5 ソ:.5 ラ:.5 ソ:.5|ド':2|ド':.75 レ':.25 ド':.5 ラ:.5|ド':.5 ド':.5 ソ:.5 ソ:.5|ラ:.5 ソ:.5 ラ:.5 ソ:.5|ミ:2|ソ:.5 ミ:.5 レ:.5 ド:.5|レ:.5 レ:.5 ド:.5 レ:.5|ミ:.5 ソ:.5 ラ:.5 ソ:.5|ド':2",'ド|ド|ド|ソ|ド|ファ|ソ|ド|ファ|ド|ソ|ド|ド|ソ|ド|ド'),
+ tune('かたつむり',88,2,"ソ:.75 ソ:.25 ソ:.5 ミ:.5|ド:.75 ド:.25 ド:.5 レ:.5|ミ:.75 ミ:.25 レ:.5 ド:.5|レ:2|ミ:.75 ファ:.25 ソ:.5 ラ:.5|ソ:.75 ソ:.25 ソ:.5 ミ:.5|レ:.75 レ:.25 ド:.5 レ:.5|ミ:2|ソ:.5 ド':.5 ド':.5 ソ:.5|ミ:.5 ソ:.5 ソ:.5 ミ:.5|ド:.5 ミ:.5 ミ:.75 レ:.25|ド:2",'ド|ド|ド|ソ|ド|ド|ソ|ド|ド|ド|ソ|ド'),
+ tune('ゆき',104,4,'ソ:.75 ラ:.25 ソ:.75 ラ:.25 ソ ミ|ミ:.75 ファ:.25 ミ:.75 ファ:.25 ミ ド|ミ:.75 ド:.25 レ:.75 ミ:.25 ド レ|ミ:.75 ミ:.25 ソ:.75 ソ:.25 レ:.75 ミ:.25 レ|ソ:.75 ラ:.25 ソ:.75 ラ:.25 ソ ミ|ミ:.75 ファ:.25 ミ:.75 ファ:.25 ミ ド|ラ ソ:.75 ミ:.25 ソ:.75 ソ:.25 ミ:.75 ド:.25|ミ:.5 ミ:.5 レ:.75 レ:.25 ド:2','ド|ド|ド|ド ソ|ド|ド|ファ ド|ソ ド'),
+ tune('アヴィニョンの はしで',116,4,'ド ド ド:2|レ レ レ:2|ミ ファ ソ ド|シ, ド レ ソ,|ド ド ド:2|レ レ レ:2|ミ ファ ソ ド|レ シ, ド:2','ド|ソ|ド|ソ|ド|ソ|ド|ソ ド'),
+ tune('アウグスティン',132,3,'ソ:1.5 ラ:.5 ソ:.5 ファ:.5|ミ ド ド|レ ソ, ソ,|ミ ド ド|ソ:1.5 ラ:.5 ソ:.5 ファ:.5|ミ ド ド|レ ソ, ソ,|ド:2 -|レ ソ, ソ,|ミ ド ド|レ ソ, ソ,|ミ ド ド|ソ:1.5 ラ:.5 ソ:.5 ファ:.5|ミ ド ド|レ ソ, ソ,|ド:3','ド|ド|ソ|ド|ド|ド|ソ|ド|ソ|ド|ソ|ド|ド|ド|ソ|ド'),
+ tune('つきは のぼりぬ',84,4,'- - - ド|レ ド ファ ミ|レ:2 ド ミ|ミ ミ ラ ソ|ファ:2 ミ ミ|ミ ミ ファ ミ|レ:2 - ド|レ ド ファ ミ|レ:2 ド ミ|ミ ミ ラ ソ|ファ:2 ミ ミ|ミ ミ ファ ミ|レ レ ド -','-|ソ ド|ソ ド|ド ファ|ファ ド|ド|ソ|ソ ド|ソ ド|ド ファ|ファ ド|ド|ソ ド'),
+ tune('ふるさと',84,3,"ド ド ド|レ:1.5 ミ:.5 レ|ミ ミ ファ|ソ:3|ファ ソ ラ|ミ:1.5 ファ:.5 ミ|レ レ シ,|ド:3|レ:.5 ド:.5 レ ソ|ド:.5 レ:.5 ミ ミ|ファ:.5 ミ:.5 ファ ラ|ソ:.5 ファ:.5 ミ:2|ソ ソ ソ|ド:1.5 レ:.5 ミ|ファ ファ レ|ド:3",'ド|ソ|ド|ド|ファ|ド|ソ|ド|ソ|ド|ファ|ド|ド|ド|ソ|ド'),
+ tune('スワニーがわ',92,4,"ミ:2 レ:.5 ド:.5 ミ:.5 レ:.5|ド ド' ラ:.5 ド':1.5|ソ:2 ミ ド|レ:4|ミ:2 レ:.5 ド:.5 ミ:.5 レ:.5|ド ド' ラ:.5 ド':1.5|ソ ミ:.5 ド:.5 レ レ|ド:4",'ド|ド ファ|ド|ソ|ド|ド ファ|ド ソ|ド'),
+ tune('ごんべさんの あかちゃん',104,4,"ソ:.75 ソ:.25 ソ:.75 ファ:.25 ミ:.75 ソ:.25 ド':.75 レ':.25|ミ':.75 ミ':.25 ミ':.75 レ':.25 ド':2|ラ:.75 ラ:.25 ラ:.75 シ:.25 ド':.75 シ:.25 ド':.75 ラ:.25|ソ:.75 ラ:.25 ソ:.75 ミ:.25 ソ:2|ソ:.75 ソ:.25 ソ:.75 ファ:.25 ミ:.75 ソ:.25 ド':.75 レ':.25|ミ':.75 ミ':.25 ミ':.75 レ':.25 ド' ド'|レ' レ' ド' シ|ド' ド' ド':2",'ド|ド|ファ|ド|ド|ド|ソ|ド'),
+ tune('おめでとう クリスマス',144,3,'- - ソ,|ド ド:.5 レ:.5 ド:.5 シ,:.5|ラ, ラ, ラ,|レ レ:.5 ミ:.5 レ:.5 ド:.5|シ, ソ, ソ,|ミ ミ:.5 ファ:.5 ミ:.5 レ:.5|ド ラ, ソ,:.5 ソ,:.5|ラ, レ シ,|ド:2 ソ,|ド ド ド|シ,:2 シ,|ド シ, ラ,|ソ,:2 レ|ミ レ ド|ソ ソ, ソ,:.5 ソ,:.5|ラ, レ シ,|ド:3','-|ド|ファ|レ|ソ|ド|ファ|ソ|ド|ド|ソ|ファ|ソ|ド|ド|ソ|ド'),
+ tune('ほたるの ひかり',92,4,'- - - ソ,|ド:1.5 ド:.5 ド ミ|レ:1.5 ド:.5 レ ミ|ド:1.5 ド:.5 ミ ソ|ラ:3 ラ|ソ:1.5 ミ:.5 ミ ド|レ:1.5 ド:.5 レ ミ|ド:1.5 ラ,:.5 ラ, ソ,|ド:3 ラ|ソ:1.5 ミ:.5 ミ ド|レ:1.5 ド:.5 レ ラ|ソ:1.5 ミ:.5 ミ ソ|ラ:3 ラ|ソ:1.5 ミ:.5 ミ ド|レ:1.5 ド:.5 レ ミ|ド:1.5 ラ,:.5 ラ, ソ,|ド:3 -','-|ド|ソ|ド|ファ|ド|ソ|ファ ソ|ド|ド|ソ|ド|ファ|ド|ソ|ファ ソ|ド'),
+ tune('あかとんぼ',72,3,"ソ,:.5 ド:.5 ド:1.5 レ:.5|ミ:.5 ソ:.5 ド':.5 ラ:.5 ソ|ラ:.5 ド:.5 ド レ|ミ:3|ミ:.5 ラ:.5 ソ:1.5 ラ:.5|ド':.5 ラ:.5 ソ:.5 ラ:.5 ソ:.5 ミ:.5|ソ:.5 ミ:.5 ド:.5 ミ:.5 レ:.5 ド:.5|ド:3",'ド|ド|ファ|ド|ド|ファ|ソ|ド'),
+ tune('いえじ',76,4,"ミ:1.5 ソ:.5 ソ:2|ミ:1.5 レ:.5 ド:2|レ:1.5 ミ:.5 ソ:1.5 ミ:.5|レ:4|ミ:1.5 ソ:.5 ソ:2|ミ:1.5 レ:.5 ド:2|レ:1.5 ミ:.5 レ:1.5 ド:.5|ド:4|ラ:1.5 ド':.5 ド':2|シ ソ ラ:2|ラ ド' シ ソ|ラ:4|ラ:1.5 ド':.5 ド':2|シ ソ ラ:2|ラ ド' シ ソ|ラ:4|ミ:1.5 ソ:.5 ソ:2|ミ:1.5 レ:.5 ド:2|レ:1.5 ミ:.5 ソ:1.5 ミ:.5|レ:4|ミ:1.5 ソ:.5 ソ:2|ド':1.5 レ':.5 ミ':2|レ':1.5 ド':.5 レ' ラ|ド':4",'ド|ド|ソ|ソ|ド|ド|ソ|ド|ファ|ソ ファ|ファ ソ|ファ|ファ|ソ ファ|ファ ソ|ファ|ド|ド|ソ|ソ|ド|ド|ファ|ド'),
+ tune('ブラームスの こもりうた',88,3,"- - ミ:.5 ミ:.5|ソ:1.5 ミ:.5 ミ|ソ:2 ミ:.5 ソ:.5|ド' シ:1.5 ラ:.5|ラ ソ レ:.5 ミ:.5|ファ レ レ:.5 ミ:.5|ファ:2 レ:.5 ファ:.5|シ:.5 ラ:.5 ソ シ|ド':2 ド:.5 ド:.5|ド':2 ラ:.5 ファ:.5|ソ:2 ミ:.5 ド:.5|ファ ソ ラ|ソ:2 ド:.5 ド:.5|ド':2 ラ:.5 ファ:.5|ソ:2 ミ:.5 ド:.5|ファ ミ レ|ド:3",'-|ド ソ ソ|ド ソ ソ|ド ソ ソ|ド ソ ソ|ソ, ソ ソ|ソ, ソ ソ|ソ, ソ ソ|ド ソ ソ|ファ ド\' ド\'|ド ソ ソ|ソ, ソ ソ|ド ソ ソ|ファ ド\' ド\'|ド ソ ソ|ソ, ソ ソ|ド'),
+ tune('ひいらぎ かざろう',126,4,"ソ:1.5 ファ:.5 ミ レ|ド レ ミ ド|レ:.5 ミ:.5 ファ:.5 レ:.5 ミ:1.5 レ:.5|ド シ, ド:2|ソ:1.5 ファ:.5 ミ レ|ド レ ミ ド|レ:.5 ミ:.5 ファ:.5 レ:.5 ミ:1.5 レ:.5|ド シ, ド:2|レ:1.5 ミ:.5 ファ レ|ミ:1.5 ファ:.5 ソ レ|ミ:.5 ファ#:.5 ソ ラ:.5 シ:.5 ド'|シ ラ ソ:2|ソ:1.5 ファ:.5 ミ レ|ド レ ミ ド|ラ:.5 ラ:.5 ラ:.5 ラ:.5 ソ:1.5 ファ:.5|ミ レ ド:2",'ド|ド|ソ ド|ソ ド|ド|ド|ソ ド|ソ ド|ソ|ド|ド|ソ|ド|ド|ファ ド|ソ ド'),
+ tune('のばら(ウェルナー)',80,3,"ミ ミ:.5 ソ:.75 ファ:.25 ミ:.5|レ レ:.5 レ:1.5|ミ ミ:.5 ファ:.5 ソ:.5 ラ:.5|ラ:1.5 ソ -:.5|ソ ファ:.5 ミ ミ:.5|ミ レ:.5 ド:1.5|ド ド:.5 レ:.5 レ:.5 ミ:.5|ファ ミ:.5 レ -:.5|ミ ミ:.5 ソ:.75 ファ:.25 ミ:.5|ミ:1.5 レ -:.5|ミ ソ:.5 ラ ラ:.5|ソ:.5 ラ:.5 シ:.5 ド':1.5|ド' ラ:.5 ソ ミ:.5|レ:.75 ミ:.25 レ:.5 ド -:.5",'ド|ソ|ド|ファ ド|ド|ソ ド|ド ソ|ソ|ド|ド ソ|ド ファ|ソ ド|ファ ド|ソ ド'),
+ tune('ローレライ',84,3,"- - -:.5 ソ:.5|ソ:.75 ラ:.25 ソ:.5 ド':.5 シ:.5 ラ:.5|ソ:1.5 ファ ファ:.5|ミ ミ:.5 レ:.5 ド:.5 レ:.5|ミ:2 -:.5 ソ:.5|ソ:.75 ラ:.25 ソ:.5 ド':.5 シ:.5 ラ:.5|ソ:1.5 ファ ファ:.5|ミ ミ:.5 ソ:.5 ファ:.5 レ:.5|ド:2 -:.5 ミ:.5|レ:.75 ミ:.25 レ:.5 ソ:.5 レ:.5 レ:.5|シ:1.5 ラ ラ:.5|ソ ソ:.5 ファ#:.5 ソ:.5 ラ:.5|ソ:2 -:.5 ソ:.5|ソ:.75 ラ:.25 ソ:.5 ド':.5 シ:.5 ラ:.5|ソ ミ':.5 レ' レ':.5|ド' ド':.5 シ:.5 ラ:.5 シ:.5|ド':3",'-|ド|ド ファ|ド|ド|ド|ド ファ|ド ソ|ド|ソ|ソ|ソ|ソ|ド|ド ソ|ド ソ|ド'),
+ tune('メヌエット',112,3,"ソ ド:.5 レ:.5 ミ:.5 ファ:.5|ソ ド ド|ラ ファ:.5 ソ:.5 ラ:.5 シ:.5|ド' ド ド|ファ ソ:.5 ファ:.5 ミ:.5 レ:.5|ミ ファ:.5 ミ:.5 レ:.5 ド:.5|シ, ド:.5 レ:.5 ミ:.5 ド:.5|レ:3|ソ ド:.5 レ:.5 ミ:.5 ファ:.5|ソ ド ド|ラ ファ:.5 ソ:.5 ラ:.5 シ:.5|ド' ド ド|ファ ソ:.5 ファ:.5 ミ:.5 レ:.5|ミ ファ:.5 ミ:.5 レ:.5 ド:.5|レ ミ:.5 レ:.5 ド:.5 シ,:.5|ド:3",'ド|ミ|ファ|ミ|レ|ド|ソ|ソ|ド|ミ|ファ|ミ|レ|ド|ソ|ド'),
+ tune('エリーゼの ために',132,3,"- - ミ':.5 レ#':.5|ミ':.5 レ#':.5 ミ':.5 シ:.5 レ':.5 ド':.5|ラ -:.5 ド:.5 ミ:.5 ラ:.5|シ -:.5 ミ:.5 ソ#:.5 シ:.5|ド' -:.5 ミ:.5 ミ':.5 レ#':.5|ミ':.5 レ#':.5 ミ':.5 シ:.5 レ':.5 ド':.5|ラ -:.5 ド:.5 ミ:.5 ラ:.5|シ -:.5 ミ:.5 ド':.5 シ:.5|ラ:3",'-|-|ラ, ミ ラ - - -|ミ, ミ ソ# - - -|ラ, ミ ラ - - -|-|ラ, ミ ラ - - -|ミ, ミ ソ# - - -|ラ, ミ ラ - - -'),
 ];
+/* むずかしさ(⭐1から5)。音の細かさ、音の広さ、手の動き、黒い鍵盤、重ねる音、左手の忙しさを点にして足す */
+const starsOf=(notes,tempos,end)=>{
+  const R=notes.filter(n=>n.hand==='R'),L=notes.filter(n=>n.hand==='L'),M=R.length?R:L,spb=60/tempos[0].bpm,at=a=>[...new Set(a.map(n=>n.beat))];
+  const on=at(M),busy=on.length/(end*spb),gaps=on.slice(1).map((b,i)=>(b-on[i])*spb),fast=gaps.filter(g=>g<.3).length/(gaps.length||1);
+  const top=on.map(b=>Math.max(...M.filter(n=>n.beat===b).map(n=>n.midi))),leap=top.slice(1).filter((m,i)=>Math.abs(m-top[i])>4).length/(top.length||1);
+  const wide=Math.max(...M.map(n=>n.midi))-Math.min(...M.map(n=>n.midi)),black=notes.filter(n=>[1,3,6,8,10].includes(n.midi%12)).length/notes.length;
+  const chord=1-on.length/M.length,left=R.length?at(L).length/(end*spb):0,lchord=L.length?1-at(L).length/L.length:0;
+  const quick=gaps.filter(g=>g<.21).length/(gaps.length||1);
+  const p=Math.max(0,busy-1.3)*.6+fast*.7+quick*1.6+leap*1.6+Math.max(0,wide-7)*.12+Math.min(black*4,1.2)+chord*2.5+Math.max(0,left-.6)*.6+lchord*.8+Math.min(end*spb/90,1.4);
+  return p<.9?1:p<1.6?2:p<2.4?3:p<3.5?4:5};
 /* 曲データを確かめて整える。だめなら null */
 const clean=o=>{
   if(!o||!Array.isArray(o.notes))return null;
@@ -219,9 +279,8 @@ const clean=o=>{
   if(bars[0]!==0){bars=[];for(let b=0;b<end;b+=bpb)bars.push(b)}
   let tempos=Array.isArray(o.tempos)?o.tempos.map(t=>({beat:+t.beat,bpm:+t.bpm})).filter(t=>t.beat>=0&&t.bpm>=15&&t.bpm<=400).sort((a,b)=>a.beat-b.beat):[];
   if(!tempos.length||tempos[0].beat>0)tempos.unshift({beat:0,bpm:Math.min(400,Math.max(15,num(o.bpm,96)))});
-  return {level:o.level,title:String(o.title||'なまえのない きょく').slice(0,60),beatsPerBar:bpb,notes,bars,tempos,end,key:Math.max(-7,Math.min(7,Math.round(+o.key||0)))};
+  return {level:starsOf(notes,tempos,end),title:String(o.title||'なまえのない きょく').slice(0,60),beatsPerBar:bpb,notes,bars,tempos,end,key:Math.max(-7,Math.min(7,Math.round(+o.key||0)))};
 };
-TWINKLE.level=1;
 let SONGS=[TWINKLE,...TUNES].map(clean);const BUILT=SONGS.length;let SONG=SONGS[0],LEN=SONG.end;
 
 /* 星座の絵: 点をつなぐ順 */
@@ -247,7 +306,7 @@ if(!(S.v>=4)){ // 前の版は番号で覚えていた
   const old=['きらきらぼし','メリーさんの ひつじ','ちょうちょう','かえるの うた','ぶんぶんぶん','ロンドンばし','かねが なる','よろこびの うた','ジングルベル','さくら さくら','きよしこの よる'],n=S.v>=2?11:1;
   S.title=S.song<n?old[S.song|0]:SONGS[BUILT+S.song-n]?.title;S.v=4}
 SONGS=[...SONGS.slice(0,BUILT).sort((a,b)=>a.level-b.level),...SONGS.slice(BUILT)];
-S.song=Math.max(0,SONGS.findIndex(g=>g.title===S.title));SONG=SONGS[S.song];LEN=SONG.end;
+S.song=Math.max(0,SONGS.map(g=>g.title).lastIndexOf(S.title));SONG=SONGS[S.song];LEN=SONG.end;
 const save=()=>{try{localStorage.setItem('hoshi-piano',JSON.stringify(S))}catch(e){}};
 
 /* 音 */
@@ -290,7 +349,7 @@ const flash=(m,c,ms=260)=>{const e=keys[m];if(!e)return;e.classList.add(c);setTi
 /* ゲーム */
 let G=null, sparks=[];
 const say=(t,happy)=>{$('msg').textContent=t;$('mouth').setAttribute('d',happy?'M40 57Q50 74 60 57Z':'M43 59Q50 66 57 59')};
-const show=id=>['start','pause','end','book','help','songs'].forEach(i=>$(i).hidden=i!==id);
+const show=id=>['start','pause','end','book','help','songs','manage'].forEach(i=>$(i).hidden=i!==id);
 const begin=demo=>{
   audio();show(null);$('hud').hidden=false;
   const notes=SONG.notes.map(n=>({...n,mine:!demo&&(S.hand==='B'||S.hand===n.hand),hit:0,tried:0,done:0}));
@@ -513,16 +572,31 @@ const pick=i=>{
   dense=SONG.notes.some(n=>n.dur<.45)?1.7:SONG.notes.some(n=>n.dur<.9)?1.35:1;
   $('songT').textContent=SONG.title;$('songT').className=SONG.title.length>10?'long':'';save();paintHands();paintTempo();build()};
 const saveSongs=()=>{try{localStorage.setItem('hoshi-piano-songs',JSON.stringify(SONGS.slice(BUILT)));return true}catch(e){return false}};
-let sure=-1;
+let TRASH=[];try{TRASH=JSON.parse(localStorage.getItem('hoshi-piano-trash')||'[]').map(clean).filter(Boolean)}catch(e){}
+const saveTrash=()=>{try{localStorage.setItem('hoshi-piano-trash',JSON.stringify(TRASH));return true}catch(e){return false}};
+const starText=n=>{const e=document.createElement('i'),off=document.createElement('u');e.className='lv';e.setAttribute('role','img');e.setAttribute('aria-label',`むずかしさ 5のうち ${n}`);off.textContent='★'.repeat(5-n);e.append('★'.repeat(n),off);return e};
+const byLevel=(a,b)=>SONGS[a].level-SONGS[b].level||a-b;
 const listSongs=()=>{
-  $('list').textContent='';SONGS.forEach((g,i)=>{const d=document.createElement('div'),a=document.createElement('button');a.className='song';a.textContent=g.title;a.setAttribute('aria-pressed',i===S.song);a.onclick=()=>{pick(i);show('start')};d.append(a);
-    if(g.level){const e=document.createElement('small');e.textContent=['','やさしい','ふつう','ちょっと むずかしい'][g.level];a.append(e)}
-    if(i>=BUILT){const x=document.createElement('button');x.textContent=sure===i?'ほんとうに けす':'けす';x.onclick=()=>{if(sure!==i){sure=i;listSongs();return}sure=-1;SONGS.splice(i,1);saveSongs();pick(S.song===i?0:S.song>i?S.song-1:S.song);listSongs()};d.append(x)}
-    $('list').append(d)})};
+  const ids=SONGS.map((g,i)=>i),box=$('list');box.textContent='';
+  const part=(name,ids)=>{if(!ids.length)return;const h=document.createElement('h3');h.textContent=name;box.append(h);
+    ids.sort(byLevel).forEach(i=>{const a=document.createElement('button'),t=document.createElement('span');a.className='song';t.textContent=SONGS[i].title;a.setAttribute('aria-pressed',i===S.song);a.onclick=()=>{pick(i);show('start')};a.append(t,starText(SONGS[i].level));box.append(a)})};
+  part('うちの きょく',ids.filter(i=>i>=BUILT));part('はじめから ある きょく',ids.filter(i=>i<BUILT));
+  // けす・もどすは、おうちの方の画面だけに置く
+  const row=(g,label,fn)=>{const d=document.createElement('div'),t=document.createElement('span'),x=document.createElement('button');t.textContent=g.title;x.textContent=label;x.setAttribute('aria-label',`${g.title}を${label}`);x.onclick=fn;d.append(t,x);return d};
+  $('mine').textContent='';$('trash').textContent='';$('trashBox').hidden=!TRASH.length;
+  if(SONGS.length===BUILT)$('mine').textContent='ふやした曲は、まだありません。';
+  SONGS.slice(BUILT).forEach((g,k)=>$('mine').append(row(g,'けす',()=>{const i=BUILT+k;
+    TRASH=[g,...TRASH.filter(q=>q.title!==g.title)];if(!saveTrash()){TRASH.shift();$('addMsg').textContent='この端末に保存できないため、けすのをやめました。';return}
+    SONGS.splice(i,1);saveSongs();pick(S.song===i?0:S.song>i?S.song-1:S.song);listSongs()})));
+  TRASH.forEach((g,k)=>$('trash').append(row(g,'もどす',()=>{
+    const i=SONGS.findIndex((q,i)=>i>=BUILT&&q.title===g.title);if(i<0){SONGS.push(g);if(!saveSongs()){SONGS.pop();$('addMsg').textContent='この端末に保存できないため、もどせませんでした。';return}}
+    TRASH.splice(k,1);saveTrash();listSongs()})))};
+const openSongs=()=>{listSongs();show('songs');const c=$('list').querySelector('[aria-pressed=true]');if(c)$('list').scrollTop=c.offsetTop-$('list').offsetTop-$('list').clientHeight/2+33};
 const add=(o,name)=>{const g=clean(o);if(!g)throw new Error('曲のデータが見つかりませんでした。');if((!o.title||!String(o.title).trim())&&name)g.title=name.replace(/\.[^.]+$/,'').slice(0,60);
-  const old=SONGS.findIndex((q,i)=>i>=BUILT&&q.title===g.title);if(old>0)SONGS[old]=g;else SONGS.push(g);const ok=saveSongs();pick(old>0?old:SONGS.length-1);listSongs();
+  const old=SONGS.findIndex((q,i)=>i>=BUILT&&q.title===g.title);if(old>0)SONGS[old]=g;else SONGS.push(g);const ok=saveSongs();if(TRASH.some(q=>q.title===g.title)){TRASH=TRASH.filter(q=>q.title!==g.title);saveTrash()}pick(old>0?old:SONGS.length-1);listSongs();
   $('addMsg').textContent=`「${g.title}」を入れました。`+(ok?'':'ただし、この端末に保存できないため、閉じると消えます。')};
-$('bSongs').onclick=()=>{sure=-1;$('got').hidden=true;$('addMsg').textContent='';listSongs();show('songs')};$('bSongsClose').onclick=()=>show('start');
+$('bSongs').onclick=()=>{$('got').hidden=true;openSongs()};$('bSongsClose').onclick=()=>show('start');
+$('bManage').onclick=()=>{$('addMsg').textContent='';listSongs();show('manage')};$('bManageClose').onclick=openSongs;
 // 写真の読み取り画面は公開ページにだけある
 $('bPhoto').hidden=/claude/.test(location.hostname);
 $('bPhoto').onclick=()=>{location.href='yomikomi/'};
@@ -554,8 +628,9 @@ const syncBox=async()=>{let key,seen;try{key=localStorage.getItem('hoshi-piano-k
     const songs=await unpack(await crypto.subtle.decrypt({name:'AES-GCM',iv:d.slice(0,12)},k,d.slice(12)));
     if(G)return null; // 弾いている間は一覧を動かさない。次に開いた時に入る
     let n=0;for(const o of songs){const g=clean(o);if(!g)continue;
-      const mark=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(g))))].slice(0,8).join('.');
+      const mark=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify({...g,level:undefined}))))].slice(0,8).join('.');
       if(seen[g.title]===mark)continue; // 入れたことがある曲は、消した後に戻さない
+      const gone=TRASH.findIndex(q=>q.title===g.title);if(gone>=0){TRASH[gone]=g;saveTrash();seen[g.title]=mark;continue} // 消した曲は、消したまま中身だけ新しくする
       const i=SONGS.findIndex((q,i)=>i>=BUILT&&q.title===g.title);if(i>0){SONGS[i]=g;if(S.song===i)pick(i)}else{SONGS.push(g);n++}
       seen[g.title]=mark}
     if(saveSongs())localStorage.setItem('hoshi-piano-box',JSON.stringify(seen));
@@ -569,7 +644,7 @@ const openLink=async()=>{if(location.hash.startsWith('#kagi='))return openKey();
   try{const a=await fromLink(t);home();addAll(a);
     $('got').textContent=a.length>1?`${a.length}きょく いれました。「きょくを えらぶ」に あります`:'';$('got').hidden=a.length<2;
     // Safariでは電子ピアノにつなげないので、同じ曲を接続用アプリ(MIDIWeb Browser)で開くボタンを出す
-    toApp(t)}catch(x){home();listSongs();$('addMsg').textContent='リンクの曲を読めませんでした。リンクが途中で切れていないか、確かめてください。';show('songs');$('addMsg').scrollIntoView({block:'center'})}};
+    toApp(t)}catch(x){home();listSongs();$('addMsg').textContent='リンクの曲を読めませんでした。リンクが途中で切れていないか、確かめてください。';show('manage');$('addMsg').scrollIntoView({block:'center'})}};
 addEventListener('hashchange',openLink);
 $('paste').addEventListener('input',async e=>{const t=e.target.value.trim();if(!t)return;try{addAll(await fromLink(t)||[JSON.parse(t)]);e.target.value=''}catch(x){$('addMsg').textContent='貼り付けた内容を読めませんでした。曲の読み込み画面で、もう一度コピーしてください。'}});
 const home=()=>{G=null;$('hud').hidden=true;$('count').hidden=true;clearNext();scoreOn();show('start')};
