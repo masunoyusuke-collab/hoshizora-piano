@@ -23,6 +23,7 @@ button{font:inherit;font-weight:700;color:inherit;border:0;cursor:pointer;min-he
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block}
 #hud{position:absolute;inset:12px 16px auto;display:flex;gap:12px;align-items:flex-start;pointer-events:none}
 #hud button{pointer-events:auto;background:var(--dark);padding:0 20px;border-radius:24px;flex:none}
+#hud #bMetro[aria-pressed=true]{background:var(--star);color:var(--dark)}
 #say{margin:0 auto;display:flex;align-items:center;gap:8px}
 #say svg{width:72px;height:72px;flex:none}
 #msg{background:var(--panel);color:var(--dark);font-weight:900;font-size:clamp(18px,2.4vw,26px);line-height:1.25;padding:10px 20px;border-radius:22px}
@@ -95,6 +96,7 @@ input[type=checkbox]{width:28px;height:28px;accent-color:#c4402a;flex:none}
         <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 6 62 34 93 37 70 58 77 90 50 73 23 90 30 58 7 37 38 34Z" fill="#ffe9a3" stroke="#ffe9a3" stroke-width="10" stroke-linejoin="round"/><path d="M50 73 77 90 70 58 93 37 78 36Q80 62 50 73Z" fill="#f3c46b"/><circle cx="40" cy="50" r="4.5" fill="#0b2a33"/><circle cx="60" cy="50" r="4.5" fill="#0b2a33"/><circle cx="32" cy="59" r="5" fill="#ff9470"/><circle cx="68" cy="59" r="5" fill="#ff9470"/><path id="mouth" d="M43 59Q50 66 57 59" fill="none" stroke="#0b2a33" stroke-width="4" stroke-linecap="round"/></svg>
         <div id="msg" role="status"></div>
       </div>
+      <button id="bMetro"></button>
       <button id="bMute"></button>
     </div>
     <div id="count" hidden></div>
@@ -108,6 +110,7 @@ input[type=checkbox]{width:28px;height:28px;accent-color:#c4402a;flex:none}
     <div class="row" id="hands"><button data-v="R">みぎて</button><button data-v="L">ひだりて</button><button data-v="B">りょうて</button></div>
     <div class="row" id="speed"><button data-v="0.7">ゆっくり</button><button data-v="1">ふつう</button><button data-v="1.3">はやい</button></div>
     <div class="tempo"><button data-t="-1" aria-label="おそくする">－</button><output></output><button data-t="1" aria-label="はやくする">＋</button></div>
+    <div class="row" style="grid-template-columns:1fr"><button id="bMetro2"></button></div>
     <div class="row" id="wait" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button data-v="1">まっててくれる</button><button data-v="0">とまらない</button></div>
     <button class="go" id="bGo">はじめる</button>
     <div class="sub"><button id="bDemo">おてほんを きく</button><button id="bAlbum">ほしずかん</button><button id="bHelp">おうちの方へ</button></div>
@@ -175,6 +178,7 @@ input[type=checkbox]{width:28px;height:28px;accent-color:#c4402a;flex:none}
       <li>「まっててくれる」は、正しい音を弾くまで音符が止まって待ちます。「とまらない」は、曲に合わせて弾きます。</li>
       <li>はやさは、始める前と「おやすみ」の画面で、30%から160%まで変えられます。100%がその曲の目安です。</li>
       <li>片手のときは、もう片方の手の音が自動で鳴ります。</li>
+      <li>メトロノームは、始める前の画面か、練習中の画面の上のボタンで切り替えます。「まっててくれる」では、待っている間は止まります。</li>
       <li>電子ピアノをつないでいるときは、お手本が電子ピアノから鳴ります。</li>
       <li>押している長さは、星の数には入りません。小さなお子さんには、上の設定で消すこともできます。</li>
       <li>最後まで弾くと、必ず星が1つ以上と星座がもらえます。集めた星座は、このiPadの中にだけ残ります。</li>
@@ -308,7 +312,7 @@ const picSVG=(p,on)=>{const [,L,dots]=p,c=on?'#ffe9a3':'#3f7a83';return (on?`<po
 const starSVG=on=>`<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 8 62 35 92 38 70 58 76 88 50 72 24 88 30 58 8 38 38 35Z" fill="${on?'#f5b942':'#dcdfce'}" stroke="${on?'#f5b942':'#dcdfce'}" stroke-width="8" stroke-linejoin="round"/></svg>`;
 
 /* 保存 */
-let S={hand:'R',rate:1,song:0,wait:1,label:true,score:true,len:true,sound:false,got:[]};
+let S={hand:'R',rate:1,song:0,wait:1,label:true,score:true,len:true,sound:false,metro:false,got:[]};
 try{S={...S,...JSON.parse(localStorage.getItem('hoshi-piano')||'{}')}}catch(e){}
 if(!Array.isArray(S.got))S.got=[];S.rate=S.v>=3?Math.min(1.6,Math.max(.3,+S.rate||1)):1;delete S.bpm;
 try{SONGS.push(...JSON.parse(localStorage.getItem('hoshi-piano-songs')||'[]').map(clean).filter(Boolean))}catch(e){}
@@ -335,6 +339,9 @@ const tone=(midi,vol=.5,hold=0)=>{
   [[1,'triangle',.7],[2,'sine',.25],[3,'sine',.1]].forEach(([m,type,v])=>{const o=ac.createOscillator(),q=ac.createGain();o.type=type;o.frequency.value=f*m;q.gain.value=v;o.connect(q);q.connect(lp);o.start(t);o.stop((hold?t+hold+.3:t+len)+.05)});
   return stop;
 };
+// メトロノーム: 木をたたくような短い音。小節のはじめは高く、少し強く
+const tick=top=>{if(!ac)return;const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.setValueAtTime(top?1900:1250,t);o.frequency.exponentialRampToValueAtTime(top?1500:950,t+.04);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(top?.5:.34,t+.002);g.gain.exponentialRampToValueAtTime(.001,t+.07);o.connect(g);g.connect(master);o.start(t);o.stop(t+.08)};
 const ringing={};
 const fanfare=()=>[60,64,67,72,76,79,84].forEach((m,i)=>setTimeout(()=>tone(m,.35,1.4),i*110));
 
@@ -442,6 +449,8 @@ const step=dt=>{
   G.pos=p;
   const c=Math.floor(p);if(p<0&&c!==G.cnt){G.cnt=c;$('count').hidden=false;$('count').textContent=c+Math.ceil(SONG.beatsPerBar)+1;tone(84,.18,.15)}
   if(p>=0)$('count').hidden=true;
+  // 拍は小節のはじめから数える。待っている間は曲と一緒に止まる
+  if(p>=0&&p<LEN&&!G.over){let s=0;for(const b of SONG.bars){if(b>p+1e-6)break;s=b}const q=s+Math.floor(p-s+1e-6);if(q!==G.beat){G.beat=q;if(S.metro)tick(q===s)}}
   G.notes.forEach(n=>{if(!n.mine&&!n.done&&p>n.beat){n.done=1;const sec=Math.max(.12,n.dur/G.bps*.94);
     // お手本は、つないでいれば電子ピアノから鳴らす。片手のときの反対の手は画面から鳴らす
     if(!(G.demo&&outNote(n.midi,n.hand==='L'?64:80,sec)))tone(n.midi,G.demo?.5:.55,sec);if(G.demo)flash(n.midi,'ok-'+n.hand,n.dur/G.bps*800)}});
@@ -678,6 +687,8 @@ $('bDemo').onclick=()=>begin(true);$('bPause').onclick=rest;
 $('bResume').onclick=()=>{audio();G.run=true;show(null)};$('bQuit').onclick=home;$('bEndHome').onclick=home;
 $('bAlbum').onclick=album;$('bEndAlbum').onclick=album;$('bHelp').onclick=()=>{back='start';show('help')};
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>show(back));
+const metro=()=>['bMetro','bMetro2'].forEach(i=>{$(i).setAttribute('aria-pressed',!!S.metro);$(i).textContent='メトロノーム '+(S.metro?'オン':'オフ')});metro();
+$('bMetro').onclick=$('bMetro2').onclick=()=>{S.metro=!S.metro;save();metro()};
 $('bMute').onclick=()=>{S.label=!S.label;save();labels();page=-1};
 $('bMidi').onclick=connect;$('cLen').checked=S.len;$('cLen').onchange=e=>{S.len=e.target.checked;save()};$('cScore').checked=S.score;$('cScore').onchange=e=>{S.score=e.target.checked;save()};$('cSound').checked=S.sound;$('cSound').onchange=e=>{S.sound=e.target.checked;save()};
 addEventListener('pagehide',()=>outStop());
