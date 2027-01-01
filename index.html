@@ -30,7 +30,9 @@ button{font:inherit;font-weight:700;color:inherit;border:0;cursor:pointer;min-he
 .read #count{position:fixed;inset:0 0 auto;height:62%;color:#c4402a;z-index:2}.read #say svg{width:60px;height:60px}
 .noname g[data-n]:not(.hint)>.nm{display:none}
 .row.dan{grid-template-columns:repeat(4,minmax(0,1fr))}.row.dan button{font-size:clamp(13px,1.9vw,18px);line-height:1.25;padding:8px 4px}.dan b{display:block;font-size:.8em;opacity:.75}
-#bUp{background:var(--star);color:var(--dark);margin-top:12px;width:100%;border-radius:22px;padding:10px 14px;font-weight:900;font-size:clamp(18px,2.6vw,24px)}#end.up #prize{max-height:19vh}#end.up>div{padding-block:16px}#bUp small{display:block;font-size:.68em;font-weight:700}
+#bUp{background:var(--star);color:var(--dark);margin-top:12px;width:100%;border-radius:22px;padding:10px 14px;font-weight:900;font-size:clamp(18px,2.6vw,24px)}#end.up #prize{max-height:13vh}#pts{display:flex;align-items:baseline;justify-content:center;gap:16px;flex-wrap:wrap;font-weight:900;font-size:clamp(18px,2.6vw,24px)}#pts b{font-size:clamp(48px,8vw,76px);line-height:1.05;color:#c4402a}#pts .new{background:var(--star);border-radius:14px;padding:2px 14px}
+#hands small{display:block;font-size:.72em;font-weight:700;opacity:.8}#list .song small{display:block;font-size:15px;font-weight:700;opacity:.75}
+#end.up>div{padding-block:16px}#bUp small{display:block;font-size:.68em;font-weight:700}
 #say{margin:0 auto;display:flex;align-items:center;gap:8px}
 #say svg{width:72px;height:72px;flex:none}
 #msg{background:var(--panel);color:var(--dark);font-weight:900;font-size:clamp(18px,2.4vw,26px);line-height:1.25;padding:10px 20px;border-radius:22px}
@@ -80,7 +82,7 @@ a.go{display:flex;align-items:center;justify-content:center;text-decoration:none
 #endL{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;margin-top:12px}#endL i{height:18px;border-radius:9px;background:#dcdfce;overflow:hidden;display:block}#endL u{display:block;height:100%;background:#2b7a80;border-radius:9px}
 #end p{font-size:20px;font-weight:700;margin:10px 0 0}
 .pic{background:var(--sky);border-radius:22px;display:block;width:100%}
-#prize{width:min(300px,70%);margin:12px auto 0}
+#prize{width:min(300px,70%);max-height:24vh;margin:12px auto 0}
 #album{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;margin-top:16px}
 #album figure{margin:0;text-align:center;font-weight:700}
 #help p,#help li{margin:8px 0;font-size:16px}#help ul{padding-left:1.3em;margin:0}
@@ -141,6 +143,7 @@ input[type=checkbox]{width:28px;height:28px;accent-color:#c4402a;flex:none}
   <div class="sheet" id="end" hidden><div>
     <div class="stars" id="starRow"></div>
     <h2 id="endT"></h2>
+    <div id="pts"></div>
     <div id="endL"></div>
     <svg id="prize" class="pic" viewBox="0 0 100 100"></svg>
     <p id="endP"></p>
@@ -205,6 +208,8 @@ input[type=checkbox]{width:28px;height:28px;accent-color:#c4402a;flex:none}
       <li>片手のときは、もう片方の手の音が自動で鳴ります。</li>
       <li>メトロノームは、始める前の画面か、練習中の画面の上のボタンで切り替えます。音は、始める前の画面の「おと」で聞き比べて選べます。「まっててくれる」では、待っている間は止まります。</li>
       <li>電子ピアノをつないでいるときは、お手本と、片手のときのもう片方の手の音が、電子ピアノから鳴ります。</li>
+      <li>点数は100点満点です。はじめから正しく弾けた音は満点、やり直した音は半分で、弾けなかった音は0点です。上の「押している長さも見る」が入っていると、音が80点、長さが20点になります。速さや段階は点数に入りません。</li>
+      <li>最高点は、曲ごと、手ごとに、このiPadの中にだけ残ります。最後まで弾いた時だけ記録します。</li>
       <li>押している長さは、星の数には入りません。小さなお子さんには、上の設定で消すこともできます。</li>
       <li>最後まで弾くと、必ず星が1つ以上と星座がもらえます。集めた星座は、このiPadの中にだけ残ります。</li>
       <li>音が出ないときは、iPadの音量と消音を確かめてください。</li>
@@ -337,9 +342,9 @@ const picSVG=(p,on)=>{const [,L,dots]=p,c=on?'#ffe9a3':'#3f7a83';return (on?`<po
 const starSVG=on=>`<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 8 62 35 92 38 70 58 76 88 50 72 24 88 30 58 8 38 38 35Z" fill="${on?'#f5b942':'#dcdfce'}" stroke="${on?'#f5b942':'#dcdfce'}" stroke-width="8" stroke-linejoin="round"/></svg>`;
 
 /* 保存 */
-let S={hand:'R',rate:1,song:0,wait:1,label:true,score:true,len:true,sound:false,metro:false,tick:'wood',dan:{},got:[]};
+let S={hand:'R',rate:1,song:0,wait:1,label:true,score:true,len:true,sound:false,metro:false,tick:'wood',dan:{},best:{},got:[]};
 try{S={...S,...JSON.parse(localStorage.getItem('hoshi-piano')||'{}')}}catch(e){}
-if(!Array.isArray(S.got))S.got=[];if(!S.dan||typeof S.dan!=='object')S.dan={};S.rate=S.v>=3?Math.min(1.6,Math.max(.3,+S.rate||1)):1;delete S.bpm;
+if(!Array.isArray(S.got))S.got=[];if(!S.dan||typeof S.dan!=='object')S.dan={};if(!S.best||typeof S.best!=='object')S.best={};S.rate=S.v>=3?Math.min(1.6,Math.max(.3,+S.rate||1)):1;delete S.bpm;
 try{SONGS.push(...JSON.parse(localStorage.getItem('hoshi-piano-songs')||'[]').map(clean).filter(Boolean))}catch(e){}
 if(!(S.v>=4)){ // 前の版は番号で覚えていた
   const old=['きらきらぼし','メリーさんの ひつじ','ちょうちょう','かえるの うた','ぶんぶんぶん','ロンドンばし','かねが なる','よろこびの うた','ジングルベル','さくら さくら','きよしこの よる'],n=S.v>=2?11:1;
@@ -409,7 +414,7 @@ const begin=demo=>{
   outStop();audio();show(null);$('hud').hidden=false;
   const notes=SONG.notes.map(n=>({...n,mine:!demo&&(S.hand==='B'||S.hand===n.hand),hit:0,tried:0,done:0}));
   let left=PICS.map((_,i)=>i).filter(i=>!S.got.includes(i));if(!left.length)left=PICS.map((_,i)=>i);
-  G={demo,notes,mine:notes.filter(n=>n.mine),pos:-Math.ceil(SONG.beatsPerBar),run:true,cnt:-99,wrong:0,streak:0,wait:!demo&&!!+S.wait,bps:1,pic:left[0],hits:0,idle:0,bads:0,hints:0};scoreOn();build();
+  G={demo,hand:S.hand,notes,mine:notes.filter(n=>n.mine),pos:-Math.ceil(SONG.beatsPerBar),run:true,cnt:-99,wrong:0,streak:0,wait:!demo&&!!+S.wait,bps:1,pic:left[0],hits:0,idle:0,bads:0,hints:0};scoreOn();build();
   say(demo?'よく きいてね':(dan()>1?'がくふを みてね。 ':'')+(S.hand==='R'?'みぎてで ひくよ':S.hand==='L'?'ひだりてで ひくよ':'りょうてで ひくよ'));
 };
 const nextBeat=()=>{const n=G.mine.find(n=>!n.hit&&!n.miss);return n?n.beat:Infinity};
@@ -457,12 +462,22 @@ const press=(m,fromMidi)=>{
 };
 const release=m=>{judge(m);ringing[m]?.();delete ringing[m];keys[m]&&keys[m].classList.remove('down')};
 
+/* 点数(100点満点): はじめから正しく弾けた音は満点、やり直した音は半分、弾けなかった音は0点。
+   押している長さも見る設定なら、音80点と長さ20点。全部できた時だけ100点になるよう、端数は切り捨てる */
+const points=(mine,len)=>{const snd=mine.reduce((t,n)=>t+(!n.hit?0:n.tried?.5:1),0)/mine.length,L=mine.filter(n=>n.len);
+  return Math.floor((len&&L.length?snd*80+L.filter(n=>n.len==='ok').length/L.length*20:snd*100)+1e-6)};
+const HAND={R:'みぎて',L:'ひだりて',B:'りょうて'};
+const bestOf=(g,h)=>S.best[g.title]?.[h];
+const paintBest=()=>Object.keys(HAND).forEach(h=>{const b=$('hands').querySelector(`[data-v=${h}]`),v=bestOf(SONG,h),t=document.createElement('small');t.textContent=v===undefined?'さいこう ーてん':`さいこう ${v}てん`;b.textContent=HAND[h];if(!b.disabled)b.append(t)});
 const finish=()=>{
   Object.keys(holding).forEach(m=>judge(m,true));G.over=true;const g=G;
   setTimeout(()=>{if(G!==g)return;G=null;$('hud').hidden=true;clearNext();scoreOn();
     if(g.demo){show('start');return}
     const tot=g.mine.length,first=g.mine.filter(n=>n.hit&&!n.tried).length/tot,st=first>=.9?3:first>=.7?2:1,p=PICS[g.pic],isNew=!S.got.includes(g.pic);
     if(isNew){S.got.push(g.pic);save()}
+    const pt=points(g.mine,S.len),was=bestOf(SONG,g.hand),top=was===undefined||pt>was;
+    if(top){S.best[SONG.title]={...S.best[SONG.title],[g.hand]:pt};save();paintBest()}
+    $('pts').innerHTML=`<span><b>${pt}</b>てん</span><span class="${top?'new':''}">${HAND[g.hand]}の ${was===undefined?'はじめての きろく!':top?`さいこうてん! (まえは ${was}てん)`:`さいこう ${was}てん`}</span>`;
     $('starRow').innerHTML=[1,2,3].map(i=>starSVG(i<=st)).join('');
     $('endT').textContent=st===3?'すごい! だいせいこう!':st===2?'とっても じょうず!':'さいごまで ひけたね!';
     const L=g.mine.filter(n=>n.len),ok=L.filter(n=>n.len==='ok').length,pc=L.length?ok/L.length:0;
@@ -669,7 +684,7 @@ const pick=i=>{
   S.song=i;SONG=SONGS[i];S.title=SONG.title;LEN=SONG.end;const has=h=>SONG.notes.some(n=>n.hand===h),b=v=>$('hands').querySelector(`[data-v=${v}]`);
   b('R').disabled=!has('R');b('L').disabled=!has('L');b('B').disabled=!(has('R')&&has('L'));if(b(S.hand).disabled)S.hand=has('R')?'R':'L';
   dense=SONG.notes.some(n=>n.dur<.45)?1.7:SONG.notes.some(n=>n.dur<.9)?1.35:1;
-  $('songT').textContent=SONG.title;$('songT').className=SONG.title.length>10?'long':'';save();paintHands();paintTempo();paintDan();build()};
+  $('songT').textContent=SONG.title;$('songT').className=SONG.title.length>10?'long':'';save();paintHands();paintTempo();paintDan();paintBest();build()};
 const saveSongs=()=>{try{localStorage.setItem('hoshi-piano-songs',JSON.stringify(SONGS.slice(BUILT)));return true}catch(e){return false}};
 let TRASH=[];try{TRASH=JSON.parse(localStorage.getItem('hoshi-piano-trash')||'[]').map(clean).filter(Boolean)}catch(e){}
 const saveTrash=()=>{try{localStorage.setItem('hoshi-piano-trash',JSON.stringify(TRASH));return true}catch(e){return false}};
@@ -678,7 +693,7 @@ const byLevel=(a,b)=>SONGS[a].level-SONGS[b].level||a-b;
 const listSongs=()=>{
   const ids=SONGS.map((g,i)=>i),box=$('list');box.textContent='';
   const part=(name,ids)=>{if(!ids.length)return;const h=document.createElement('h3');h.textContent=name;box.append(h);
-    ids.sort(byLevel).forEach(i=>{const a=document.createElement('button'),t=document.createElement('span');a.className='song';t.textContent=SONGS[i].title;a.setAttribute('aria-pressed',i===S.song);a.onclick=()=>{pick(i);show('start')};a.append(t,starText(SONGS[i].level));box.append(a)})};
+    ids.sort(byLevel).forEach(i=>{const a=document.createElement('button'),t=document.createElement('span');a.className='song';t.textContent=SONGS[i].title;a.setAttribute('aria-pressed',i===S.song);a.onclick=()=>{pick(i);show('start')};const B=S.best[SONGS[i].title];if(B){const m=document.createElement('small');m.textContent=Object.keys(HAND).filter(h=>B[h]!==undefined).map(h=>`${HAND[h]} ${B[h]}てん`).join('　');t.append(m)}a.append(t,starText(SONGS[i].level));box.append(a)})};
   part('うちの きょく',ids.filter(i=>i>=BUILT));part('はじめから ある きょく',ids.filter(i=>i<BUILT));
   // けす・もどすは、おうちの方の画面だけに置く
   const row=(g,label,fn)=>{const d=document.createElement('div'),t=document.createElement('span'),x=document.createElement('button');t.textContent=g.title;x.textContent=label;x.setAttribute('aria-label',`${g.title}を${label}`);x.onclick=fn;d.append(t,x);return d};
