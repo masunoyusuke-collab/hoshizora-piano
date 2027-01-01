@@ -526,7 +526,9 @@ const system=(k,w)=>{
     const hs=(G.demo||S.hand==='B'?['R','L']:[S.hand]).filter(h=>SONG.notes.some(n=>n.hand===h)),K=SONG.key,B=SONG.bars,
       from=B[k*2],mid2=B[k*2+1]??LEN,to=B[k*2+2]??LEN,x0=58+Math.abs(K)*11,gap2=mid2<to-1e-6?24:0,bw=(w-x0-10-gap2)/(to-from),right=w-2,X=q=>x0+(q-from)*bw+(q>=mid2-1e-6?gap2:0);
     const SH=[0,2,4,5,7,9,11],ord=K>=0?[3,0,4,1,5,2,6]:[6,2,5,1,4,0,3],sig=Array(7).fill(0);for(let i=0;i<Math.abs(K);i++)sig[ord[i]]=Math.sign(K);
-    const spell=m=>{const pc=m%12;for(const a of [sig,Array(7).fill(0),Array(7).fill(K<0?-1:1)])for(let l=0;l<7;l++)if((SH[l]+a[l]+12)%12===pc)return {st:Math.round((m-a[l]-SH[l])/12-1)*7+l,l,a:a[l]}};
+    // 調にない黒い鍵盤は、♭の曲でも近い調の♯なら♯で書く(ニ短調のド♯など)
+    const SHARP=[7,9,11,6,8,10,12].map(f=>K>=0||f<=K+8?1:0);
+    const spell=m=>{const pc=m%12;for(const a of [sig,Array(7).fill(0),SHARP,Array(7).fill(-1)])for(let l=0;l<7;l++)if((SH[l]+a[l]+12)%12===pc)return {st:Math.round((m-a[l]-SH[l])/12-1)*7+l,l,a:a[l]}};
     let o='',top=0;
     hs.forEach(h=>{
       const low=h==='R'?30:18,L=SONG.notes.filter(n=>n.hand===h),D=L.map(n=>spell(n.midi).st-low),hiD=D.reduce((m,d)=>Math.max(m,d),8),loD=D.reduce((m,d)=>Math.min(m,d),0);
